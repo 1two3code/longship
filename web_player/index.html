@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Longship - Ink Story Player</title>
+  <style>
+    body {
+      font-family: 'Georgia', serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .header p {
+      margin: 10px 0 0 0;
+      opacity: 0.9;
+    }
+
+    .story-container {
+      padding: 30px;
+      min-height: 400px;
+    }
+
+    .story-text {
+      font-size: 1.2em;
+      line-height: 1.6;
+      margin-bottom: 30px;
+      color: #2c3e50;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .choice-btn {
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      color: white;
+      border: none;
+      padding: 15px 20px;
+      border-radius: 8px;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+      background: linear-gradient(135deg, #2980b9 0%, #1f5f8b 100%);
+    }
+
+    .choice-btn:active {
+      transform: translateY(0);
+    }
+
+    .controls {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 2px solid #ecf0f1;
+      text-align: center;
+    }
+
+    .control-btn {
+      background: #95a5a6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      margin: 0 10px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .control-btn:hover {
+      background: #7f8c8d;
+    }
+
+    .file-input {
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .file-input input[type="file"] {
+      display: none;
+    }
+
+    .file-input label {
+      background: #27ae60;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-block;
+      transition: background 0.3s ease;
+    }
+
+    .file-input label:hover {
+      background: #229954;
+    }
+
+    .status {
+      text-align: center;
+      margin: 20px 0;
+      padding: 10px;
+      border-radius: 5px;
+      background: #ecf0f1;
+      color: #2c3e50;
+    }
+
+    .error {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .success {
+      background: #27ae60;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚢 Longship</h1>
+      <p>Interactive Narrative Player</p>
+    </div>
+
+    <div class="story-container">
+      <div class="file-input">
+        <label for="story-file">
+          📁 Load Story File (.json)
+        </label>
+        <input type="file" id="story-file" accept=".json">
+      </div>
+
+      <div class="status" id="status">
+        Load a compiled Ink story file to begin your adventure!
+      </div>
+
+      <div class="story-text" id="story-text">
+        Welcome to Longship! This is an interactive narrative player for Ink stories.
+
+        To get started:
+        1. Compile your Ink story using inklecate
+        2. Load the resulting .json file above
+        3. Begin your adventure!
+      </div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="controls">
+        <button class="control-btn" onclick="restartStory()">🔄 Restart</button>
+        <button class="control-btn" onclick="showVariables()">📊 Variables</button>
+        <button class="control-btn" onclick="saveGame()">💾 Save</button>
+        <button class="control-btn" onclick="loadGame()">📂 Load</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/inkjs@2.3.2/dist/ink.js"></script>
+  <script>
+    let story = null;
+    let currentStoryFile = null;
+
+    // File input handler
+    document.getElementById('story-file').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (file) {
+        loadStoryFile(file);
+      }
+    });
+
+    // Load story from file
+    function loadStoryFile(file) {
+      console.log('Loading file:', file.name);
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const storyContent = JSON.parse(e.target.result);
+          console.log('Story content loaded:', storyContent);
+
+          // Try different ways to create the story
+          if (typeof Story !== 'undefined') {
+            console.log('Using Story');
+            story = new Story(storyContent);
+          } else if (typeof inkjs !== 'undefined' && inkjs.Story) {
+            console.log('Using inkjs.Story');
+            story = new inkjs.Story(storyContent);
+          } else {
+            console.log('Available globals:', Object.keys(window));
+            throw new Error('Ink runtime not available');
+          }
+          currentStoryFile = file.name;
+
+          updateStatus(`Story loaded: ${file.name}`, 'success');
+          startStory();
+        } catch (error) {
+          updateStatus(`Error loading story: ${error.message}`, 'error');
+          console.error('Story loading error:', error);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Start the story
+    function startStory() {
+      if (!story) return;
+
+      story.ResetState();
+      continueStory();
+    }
+
+    // Continue the story
+    function continueStory() {
+      if (!story) return;
+
+      // Get the next line of text
+      let text = "";
+      while (story.canContinue) {
+        text += story.Continue() + "\n";
+      }
+
+      // Display the text
+      document.getElementById('story-text').innerHTML = text.replace(/\n/g, '<br>');
+
+      // Display choices
+      displayChoices();
+    }
+
+    // Display story choices
+    function displayChoices() {
+      const choicesContainer = document.getElementById('choices');
+      choicesContainer.innerHTML = '';
+
+      if (story.currentChoices.length === 0) {
+        if (story.canContinue) {
+          continueStory();
+        } else {
+          choicesContainer.innerHTML = '<div class="status">Story complete!</div>';
+        }
+        return;
+      }
+
+      story.currentChoices.forEach((choice, index) => {
+        const button = document.createElement('button');
+        button.className = 'choice-btn';
+        button.textContent = choice.text;
+        button.onclick = () => makeChoice(index);
+        choicesContainer.appendChild(button);
+      });
+    }
+
+    // Make a choice
+    function makeChoice(choiceIndex) {
+      story.ChooseChoiceIndex(choiceIndex);
+      continueStory();
+    }
+
+    // Restart story
+    function restartStory() {
+      if (story) {
+        startStory();
+      }
+    }
+
+    // Show variables
+    function showVariables() {
+      if (!story) return;
+
+      const variables = story.variablesState;
+      let varText = "Current Variables:\n";
+
+      for (let key in variables) {
+        if (variables.hasOwnProperty(key)) {
+          varText += `${key}: ${variables[key]}\n`;
+        }
+      }
+
+      alert(varText);
+    }
+
+    // Save game
+    function saveGame() {
+      if (!story) return;
+
+      const saveData = story.state.ToJson();
+      localStorage.setItem('longship-save', saveData);
+      updateStatus('Game saved!', 'success');
+    }
+
+    // Load game
+    function loadGame() {
+      if (!story) return;
+
+      const saveData = localStorage.getItem('longship-save');
+      if (saveData) {
+        try {
+          story.state.LoadJson(saveData);
+          continueStory();
+          updateStatus('Game loaded!', 'success');
+        } catch (error) {
+          updateStatus('Error loading save: ' + error.message, 'error');
+        }
+      } else {
+        updateStatus('No save data found', 'error');
+      }
+    }
+
+    // Update status
+    function updateStatus(message, type = '') {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = 'status ' + type;
+    }
+
+    // Drag and drop support
+    document.addEventListener('dragover', function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener('drop', function (e) {
+      e.preventDefault();
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        loadStoryFile(files[0]);
+      }
+    });
+  </script>
+</body>
+
+</html>

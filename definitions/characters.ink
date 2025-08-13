@@ -31,57 +31,57 @@ VAR player_debuffs = LIST()
 
 // Character creation and customization
 === function create_character(name, background) ===
-    {player_name = name}
+    ~ player_name = name
     
     // Apply background bonuses
     {background == "sailor":
-        {player_strength += 2}
-        {player_constitution += 2}
-        {player_agility += 1}
-        {player_experience += 50}
+        ~ player_strength += 2
+        ~ player_constitution += 2
+        ~ player_agility += 1
+        ~ player_experience += 50
     }
     {background == "merchant":
-        {player_charisma += 2}
-        {player_intelligence += 1}
-        {player_wisdom += 1}
-        {player_experience += 25}
+        ~ player_charisma += 2
+        ~ player_intelligence += 1
+        ~ player_wisdom += 1
+        ~ player_experience += 25
     }
     {background == "warrior":
-        {player_strength += 3}
-        {player_constitution += 1}
-        {player_agility += 1}
-        {player_experience += 75}
+        ~ player_strength += 3
+        ~ player_constitution += 1
+        ~ player_agility += 1
+        ~ player_experience += 75
     }
     {background == "scholar":
-        {player_intelligence += 3}
-        {player_wisdom += 2}
-        {player_experience += 100}
+        ~ player_intelligence += 3
+        ~ player_wisdom += 2
+        ~ player_experience += 100
     }
 
 // Character stat management
 === function modify_stat(stat_name, amount) ===
     {stat_name == "strength":
-        {player_strength += amount}
+        ~ player_strength += amount
     }
     {stat_name == "agility":
-        {player_agility += amount}
+        ~ player_agility += amount
     }
     {stat_name == "intelligence":
-        {player_intelligence += amount}
+        ~ player_intelligence += amount
     }
     {stat_name == "charisma":
-        {player_charisma += amount}
+        ~ player_charisma += amount
     }
     {stat_name == "wisdom":
-        {player_wisdom += amount}
+        ~ player_wisdom += amount
     }
     {stat_name == "constitution":
-        {player_constitution += amount}
+        ~ player_constitution += amount
     }
 
 // Character leveling system
 === function gain_experience(amount) ===
-    {player_experience += amount}
+    ~ player_experience += amount
     
     // Check for level up
     {player_experience >= experience_to_next_level:
@@ -89,17 +89,17 @@ VAR player_debuffs = LIST()
     }
 
 === LEVEL_UP ===
-    {player_level += 1}
-    {player_experience -= experience_to_next_level}
-    {experience_to_next_level = player_level * 100}
+    ~ player_level += 1
+    ~ player_experience -= experience_to_next_level
+    ~ experience_to_next_level = player_level * 100
     
     // Stat bonuses on level up
-    {player_strength += 1}
-    {player_agility += 1}
-    {player_intelligence += 1}
-    {player_charisma += 1}
-    {player_wisdom += 1}
-    {player_constitution += 1}
+    ~ player_strength += 1
+    ~ player_agility += 1
+    ~ player_intelligence += 1
+    ~ player_charisma += 1
+    ~ player_wisdom += 1
+    ~ player_constitution += 1
     
     Congratulations! You have reached level {player_level}!
     
@@ -111,46 +111,46 @@ VAR player_debuffs = LIST()
 // Character relationship management
 === function modify_relationship(character, amount) ===
     {character == "captain":
-        {relationship_captain += amount}
+        ~ relationship_captain += amount
     }
     {character == "crew":
-        {relationship_crew += amount}
+        ~ relationship_crew += amount
     }
     {character == "townsfolk":
-        {relationship_townsfolk += amount}
+        ~ relationship_townsfolk += amount
     }
 
 // Character status effect management
 === function add_status_effect(effect_name, duration, stat_modifiers) ===
     // Add effect to status effects list
-    {player_status_effects -> effect_name}
+    ~ player_status_effects -> effect_name
     
     // Apply stat modifiers
     {stat_modifiers -> "strength":
-        {player_strength += stat_modifiers -> "strength"}
+        ~ player_strength += stat_modifiers -> "strength"
     }
     {stat_modifiers -> "agility":
-        {player_agility += stat_modifiers -> "agility"}
+        ~ player_agility += stat_modifiers -> "agility"
     }
     {stat_modifiers -> "intelligence":
-        {player_intelligence += stat_modifiers -> "intelligence"}
+        ~ player_intelligence += stat_modifiers -> "intelligence"
     }
     {stat_modifiers -> "charisma":
-        {player_charisma += stat_modifiers -> "charisma"}
+        ~ player_charisma += stat_modifiers -> "charisma"
     }
     {stat_modifiers -> "wisdom":
-        {player_wisdom += stat_modifiers -> "wisdom"}
+        ~ player_wisdom += stat_modifiers -> "wisdom"
     }
     {stat_modifiers -> "constitution":
-        {player_constitution += stat_modifiers -> "constitution"}
+        ~ player_constitution += stat_modifiers -> "constitution"
     }
 
 // Character inventory management
 === function add_item(item_name) ===
-    {player_inventory -> item_name}
+    ~ player_inventory -> item_name
 
 === function remove_item(item_name) ===
-    {player_inventory -> item_name}
+    ~ player_inventory -> item_name
 
 === function has_item(item_name) ===
     {player_inventory ? item_name}
@@ -204,7 +204,7 @@ VAR player_debuffs = LIST()
 === SAILOR_BACKGROUND ===
     You've spent years working on various vessels, learning the ways of the sea. Your experience with rigging, navigation, and ship maintenance will serve you well on this voyage.
     
-    {create_character(player_name, "sailor")}
+    ~ create_character(player_name, "sailor")
     
     -> DONE
 

@@ -1,177 +1,368 @@
 // Simple Story Example - Longship Project
-// This file demonstrates basic Ink narrative features
+// This file demonstrates basic Ink narrative features with character system
 
-INCLUDE ../definitions/characters.ink
-INCLUDE ../definitions/items.ink
-INCLUDE ../definitions/stats.ink
-INCLUDE ../definitions/effects.ink
+// Character system variables
+VAR player_name = ""
+VAR player_background = ""
+VAR player_strength = 10
+VAR player_agility = 10
+VAR player_intelligence = 10
+VAR player_charisma = 10
+VAR player_wisdom = 10
+VAR player_constitution = 10
+VAR player_experience = 0
+VAR player_level = 1
+VAR experience_to_next_level = 100
 
 // Story variables
 VAR player_choice = ""
 VAR story_phase = 0
+VAR player_reputation = 0
+VAR player_inventory = ()
 
 // Main story entry point
-=== function start_simple_story() ===
-    -> SIMPLE_STORY_BEGINNING
+-> story_start
 
-// Story beginning
-=== SIMPLE_STORY_BEGINNING ===
-    Welcome to a simple adventure in Longship Bay!
+// Story start
+=== story_start ===
+    Welcome to Longship Bay!
     
-    You find yourself standing at the entrance to a small tavern. The sign above the door reads "The Salty Dog" and swings gently in the evening breeze.
+    You find yourself at the bustling port city of Longship Bay, a place where fortunes are made and lost on the tides of adventure.
     
-    What would you like to do?
+    Before you begin your adventure, let's create your character.
+    
+    * [Create a new character]
+        -> character_creation
+    * [Start with default character]
+        ~ player_name = "Adventurer"
+        ~ player_background = "traveler"
+        -> main_story
+
+// Character creation
+=== character_creation ===
+    What is your name, traveler?
+    
+    * [I am an adventurer]
+        ~ player_name = "Adventurer"
+        -> choose_background
+    * [I prefer to remain anonymous]
+        ~ player_name = "The Mysterious One"
+        -> choose_background
+
+// Background selection
+=== choose_background ===
+    Very well, {player_name}. What brings you to Longship Bay?
+    
+    * [I'm a sailor - experienced with ships and the sea]
+        ~ player_background = "sailor"
+        ~ player_reputation = 2
+        ~ player_strength += 2
+        ~ player_constitution += 2
+        ~ player_agility += 1
+        ~ player_experience += 50
+        -> main_story
+    * [I'm a merchant - skilled in trade and negotiation]
+        ~ player_background = "merchant"
+        ~ player_reputation = 1
+        ~ player_charisma += 2
+        ~ player_intelligence += 1
+        ~ player_wisdom += 1
+        ~ player_experience += 25
+        -> main_story
+    * [I'm a warrior - trained in combat and survival]
+        ~ player_background = "warrior"
+        ~ player_reputation = 3
+        ~ player_strength += 3
+        ~ player_constitution += 1
+        ~ player_agility += 1
+        ~ player_experience += 75
+        -> main_story
+    * [I'm a scholar - knowledgeable in history and lore]
+        ~ player_background = "scholar"
+        ~ player_reputation = 1
+        ~ player_intelligence += 3
+        ~ player_wisdom += 2
+        ~ player_experience += 100
+        -> main_story
+
+// Main story
+=== main_story ===
+    {player_background == "sailor":
+        Your experience with ships and the sea serves you well here. The salty breeze feels familiar and comforting.
+    - else:
+        {player_background == "merchant":
+            Your merchant's eye spots several opportunities for profitable trades in this bustling port.
+        - else:
+            {player_background == "warrior":
+                Your martial training is evident. The city guard gives you respectful nods as you pass.
+            - else:
+                The ancient library of Longship Bay calls to you. Knowledge is power, and you seek both.
+            }
+        }
+    }
+    
+    You've arrived at a crossroads in the city. Which path will you take?
     
     * [Enter the tavern]
-        {story_phase = 1}
-        -> TAVERN_ENTRANCE
-    * [Look around outside]
-        {story_phase = 1}
-        -> OUTSIDE_EXPLORATION
-    * [Check your belongings]
-        {story_phase = 1}
-        -> CHECK_INVENTORY
+        -> tavern_scene
+    * [Visit the market]
+        -> market_scene
+    * [Explore the docks]
+        -> docks_scene
+    * [Check your status]
+        -> status_check
 
-// Tavern entrance
-=== TAVERN_ENTRANCE ===
-    You push open the heavy wooden door and step inside. The tavern is warm and inviting, with a crackling fire in the hearth and the smell of hearty food in the air.
+// Tavern scene
+=== tavern_scene ===
+    You push open the heavy wooden door and step inside "The Salty Dog" tavern. The tavern is warm and inviting, with a crackling fire in the hearth and the smell of hearty food in the air.
     
     Several patrons look up from their drinks as you enter. A burly man behind the bar gives you a friendly nod.
     
+    {player_background == "sailor":
+        You recognize several fellow sailors among the patrons.
+    - else:
+        {player_background == "merchant":
+            You notice several potential business contacts among the patrons.
+        - else:
+            {player_background == "warrior":
+                You see a few other armed individuals, and the tavern's security measures.
+            - else:
+                You overhear interesting conversations about local history and legends.
+            }
+        }
+    }
+    
     * [Approach the bar]
-        -> BAR_INTERACTION
+        -> bar_interaction
     * [Find a table]
-        -> TABLE_INTERACTION
-    * [Return outside]
-        -> SIMPLE_STORY_BEGINNING
+        -> table_interaction
+    * [Return to crossroads]
+        -> main_story
 
 // Bar interaction
-=== BAR_INTERACTION ===
-    "Welcome, stranger!" the bartender calls out. "What'll it be?"
+=== bar_interaction ===
+    "Welcome, {player_name}!" the bartender calls out. "What'll it be?"
     
     * [Order a drink]
-        {player_reputation += 1}
+        ~ player_reputation += 1
         The bartender pours you a dark ale. "That'll warm your bones," he says with a smile.
-        -> BAR_INTERACTION
+        -> bar_interaction
     * [Ask about the town]
         "Longship Bay's a good place for those seeking adventure," he says. "Plenty of ships coming and going, always looking for crew."
-        -> BAR_INTERACTION
+        -> bar_interaction
+    * [Ask about work]
+        ~ player_reputation += 1
+        "Check the notice board outside. Always something available for someone with your skills."
+        -> bar_interaction
     * [Return to tavern entrance]
-        -> TAVERN_ENTRANCE
+        -> tavern_scene
 
 // Table interaction
-=== TABLE_INTERACTION ===
+=== table_interaction ===
     You find a quiet corner table and settle in. From here, you can observe the other patrons without drawing attention to yourself.
     
     You notice a group of sailors at a nearby table, their conversation animated and filled with laughter.
     
     * [Listen to their conversation]
-        {player_intelligence += 1}
+        ~ player_intelligence += 1
         You overhear them discussing a recent voyage to the Free Cities. They mention rough weather and a mysterious island they passed.
-        -> TABLE_INTERACTION
+        -> table_interaction
     * [Join their conversation]
-        {player_charisma += 1}
-        {player_reputation += 1}
+        ~ player_charisma += 1
+        ~ player_reputation += 1
         They welcome you warmly and share stories of their adventures at sea.
-        -> TABLE_INTERACTION
+        -> table_interaction
     * [Return to tavern entrance]
-        -> TAVERN_ENTRANCE
+        -> tavern_scene
 
-// Outside exploration
-=== OUTSIDE_EXPLORATION ===
-    You take a moment to explore the area around the tavern. The cobblestone street is quiet, with only the distant sound of waves breaking against the harbor walls.
+// Market scene
+=== market_scene ===
+    The Market District is a vibrant maze of stalls and shops. Merchants call out their wares, and the air is filled with the scent of spices and fresh bread.
     
-    You notice a notice board near the tavern entrance with several job postings.
+    {player_background == "merchant":
+        Your merchant's eye spots several opportunities for profitable trades.
+    - else:
+        You notice the variety of goods and the busy atmosphere.
+    }
     
-    * [Check the notice board]
-        -> NOTICE_BOARD
-    * [Explore the harbor]
-        -> HARBOR_EXPLORATION
-    * [Return to tavern entrance]
-        -> SIMPLE_STORY_BEGINNING
+    * [Browse the stalls]
+        ~ player_reputation += 1
+        You spend time browsing the various stalls, learning about the local goods.
+        -> market_encounter
+    * [Look for work]
+        ~ player_reputation += 1
+        You ask around for employment opportunities.
+        -> market_encounter
+    * [Return to crossroads]
+        -> main_story
 
-// Notice board
-=== NOTICE_BOARD ===
-    The notice board is covered with various job postings:
+// Market encounter
+=== market_encounter ===
+    While exploring the market, you encounter a local merchant who seems troubled.
     
-    - "Crew needed for merchant vessel - 50 gold per day"
-    - "Escort caravan to inland city - 30 gold per day"
-    - "Investigate missing fishermen - 100 gold reward"
-    
-    * [Apply for crew position]
-        {story_phase = 2}
-        -> CREW_APPLICATION
-    * [Apply for caravan escort]
-        {story_phase = 2}
-        -> CARAVAN_APPLICATION
-    * [Investigate missing fishermen]
-        {story_phase = 2}
-        -> INVESTIGATION_APPLICATION
-    * [Return to outside exploration]
-        -> OUTSIDE_EXPLORATION
-
-// Harbor exploration
-=== HARBOR_EXPLORATION ===
-    You walk down to the harbor, where several ships are moored. The salty breeze is stronger here, and you can see sailors working on the decks of various vessels.
-    
-    One ship in particular catches your eye - a sleek merchant vessel with three masts.
-    
-    * [Approach the merchant ship]
-        -> MERCHANT_SHIP
-    * [Talk to the dock workers]
-        -> DOCK_WORKERS
-    * [Return to outside exploration]
-        -> OUTSIDE_EXPLORATION
-
-// Crew application
-=== CREW_APPLICATION ===
-    A well-dressed man approaches you after you show interest in the crew position.
-    
-    "You look like you can handle yourself," he says. "We sail at dawn. The pay's good, but the work's hard. What do you say?"
+    "Ah, {player_name}! I could use some help. My shipment was delayed, and I need someone to investigate the docks."
     
     * [Accept the job]
-        {story_phase = 3}
-        {player_reputation += 2}
-        "Welcome aboard, sailor. Meet me at the docks at first light."
-        -> JOB_ACCEPTED
+        ~ player_reputation += 3
+        ~ player_experience += 20
+        "I'll help you investigate. What can you tell me about the shipment?"
+        -> job_complete
     * [Decline politely]
-        "Your loss. The offer stands if you change your mind."
-        -> NOTICE_BOARD
+        ~ player_reputation += 1
+        "I'm sorry, but I have other matters to attend to."
+        -> main_story
 
-// Job accepted
-=== JOB_ACCEPTED ===
-    Congratulations! You've secured a position as a crew member on the merchant vessel.
+// Docks scene
+=== docks_scene ===
+    The docks stretch along the bay, with ships of all sizes moored at the piers. Sailors and dockworkers bustle about their business.
     
-    Your adventure is just beginning!
-    
-    * [Continue your story]
-        -> SIMPLE_STORY_END
-
-// Check inventory
-=== CHECK_INVENTORY ===
-    You take a moment to check your belongings:
-    
-    {player_inventory:
-        - {player_inventory}
+    {player_background == "sailor":
+        You recognize several vessels and can estimate their cargo values and destinations.
+    - else:
+        {player_background == "warrior":
+            You notice the dock guards and assess the security measures in place.
+        - else:
+            You observe the various vessels and the busy activity.
+        }
     }
     
-    {player_inventory.Count == 0:
-        You don't have any items yet.
+    * [Talk to the sailors]
+        ~ player_reputation += 1
+        You learn about recent voyages and local gossip.
+        -> docks_encounter
+    * [Inspect the ships]
+        ~ player_reputation += 1
+        You examine the various vessels and their cargo.
+        -> docks_encounter
+    * [Return to crossroads]
+        -> main_story
+
+// Docks encounter
+=== docks_encounter ===
+    A weathered sailor approaches you with a concerned expression.
+    
+    "You look like someone who can handle themselves. There's been some strange activity around the old warehouse. Care to investigate?"
+    
+    * [Investigate the warehouse]
+        ~ player_reputation += 3
+        ~ player_experience += 20
+        "I'll check it out. What have you seen?"
+        -> job_complete
+    * [Ask for more details]
+        ~ player_reputation += 1
+        "What kind of strange activity?"
+        -> job_complete
+    * [Decline]
+        ~ player_reputation += 1
+        "Not my problem, friend."
+        -> main_story
+
+// Job complete
+=== job_complete ===
+    You successfully complete your task and earn the gratitude of the locals.
+    
+    Your reputation in Longship Bay has grown to {player_reputation} points!
+    Your experience has increased to {player_experience} points!
+    
+    {player_experience >= experience_to_next_level:
+        -> level_up
     }
     
-    * [Return to story beginning]
-        -> SIMPLE_STORY_BEGINNING
+    * [Continue exploring]
+        -> main_story
+    * [End your adventure]
+        -> story_end
 
-// Story conclusion
-=== SIMPLE_STORY_END ===
-    This simple story has demonstrated some basic Ink narrative features:
+// Level up
+=== level_up ===
+    ~ player_level += 1
+    ~ player_experience -= experience_to_next_level
+    ~ experience_to_next_level = player_level * 100
     
-    - Character stats and development
-    - Item management
-    - Story branching and choices
-    - Variable tracking
-    - Conditional content
+    // Stat bonuses on level up
+    ~ player_strength += 1
+    ~ player_agility += 1
+    ~ player_intelligence += 1
+    ~ player_charisma += 1
+    ~ player_wisdom += 1
+    ~ player_constitution += 1
     
-    You can expand this story by adding more locations, characters, and complex interactions.
+    Congratulations! You have reached level {player_level}!
     
-    ~ END
+    * [Continue exploring]
+        -> main_story
+    * [End your adventure]
+        -> story_end
+
+// Status check
+=== status_check ===
+    Current Status:
+    - Name: {player_name}
+    - Background: {player_background}
+    - Level: {player_level}
+    - Experience: {player_experience} / {experience_to_next_level} points
+    - Reputation: {player_reputation} points
+    - Strength: {player_strength}
+    - Agility: {player_agility}
+    - Intelligence: {player_intelligence}
+    - Charisma: {player_charisma}
+    - Wisdom: {player_wisdom}
+    - Constitution: {player_constitution}
+    
+    {player_background == "sailor":
+        Your sailing experience gives you an advantage in maritime activities.
+    - else:
+        {player_background == "merchant":
+            Your trading skills help you negotiate better deals.
+        - else:
+            {player_background == "warrior":
+                Your combat training makes you formidable in dangerous situations.
+            - else:
+                Your scholarly knowledge helps you understand ancient texts and lore.
+            }
+        }
+    }
+    
+    * [Return to story]
+        -> main_story
+
+// Story end
+=== story_end ===
+    Your time in Longship Bay has been eventful. You've made connections and built a reputation for yourself.
+    
+    Final Summary:
+    - Name: {player_name}
+    - Background: {player_background}
+    - Level: {player_level}
+    - Experience: {player_experience} / {experience_to_next_level} points
+    - Reputation: {player_reputation} points
+    - Strength: {player_strength}
+    - Agility: {player_agility}
+    - Intelligence: {player_intelligence}
+    - Charisma: {player_charisma}
+    - Wisdom: {player_wisdom}
+    - Constitution: {player_constitution}
+    
+    {player_reputation >= 10:
+        Your reputation in Longship Bay is excellent. People speak highly of you wherever you go.
+    - else:
+        {player_reputation >= 5:
+            You've made a good impression on the locals. Many know your name and respect you.
+        - else:
+            You're still relatively unknown in Longship Bay, but you're making progress.
+        }
+    }
+    
+    This demonstrates how Ink stories can track character progression, 
+    provide branching narratives based on choices, and create immersive 
+    interactive experiences with character stats and development.
+    
+    * [Start a new adventure]
+        -> story_start
+    * [End your story]
+        Thank you for playing the Simple Story Demo!
+        
+        This shows how to integrate character systems, stats, 
+        experience, and branching narratives in Ink stories.
+        
+        -> END
