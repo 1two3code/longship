@@ -20,12 +20,12 @@
 === check_item ===
     // This knot can be called from the main story
     // It expects item_name to be set
-    // Returns true if player has the item
+    // Sets has_item to true/false
     
     {player_inventory ? item_name:
-        ~ return true
+        ~ has_item = true
     - else:
-        ~ return false
+        ~ has_item = false
     }
 
 === list_inventory ===

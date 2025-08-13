@@ -1,7 +1,12 @@
 // Simple Story Example - Longship Project
 // This file demonstrates basic Ink narrative features with character system
 
-// Character system variables
+INCLUDE ../definitions/characters_simple.ink
+INCLUDE ../definitions/items_minimal.ink
+INCLUDE ../definitions/stats_minimal.ink
+INCLUDE ../definitions/effects_minimal.ink
+
+// Character system variables (declared in main story for definition files to use)
 VAR player_name = ""
 VAR player_background = ""
 VAR player_strength = 10
@@ -14,11 +19,40 @@ VAR player_experience = 0
 VAR player_level = 1
 VAR experience_to_next_level = 100
 
+// Character relationships
+VAR relationship_captain = 0
+VAR relationship_crew = 0
+VAR relationship_townsfolk = 0
+
+// Buffs and debuffs
+VAR player_buffs = ()
+VAR player_debuffs = ()
+
 // Story variables
 VAR player_choice = ""
 VAR story_phase = 0
 VAR player_reputation = 0
 VAR player_inventory = ()
+
+// Variables for definition file calls
+VAR item_name = ""
+VAR stat_name = ""
+VAR amount = 0
+VAR character = ""
+VAR difficulty = 10
+VAR effect_name = ""
+
+// Result variables for definition file calls
+VAR has_item = false
+VAR effective_strength_result = 0
+VAR effective_agility_result = 0
+VAR effective_intelligence_result = 0
+VAR strength_check_result = false
+VAR agility_check_result = false
+VAR intelligence_check_result = false
+VAR effective_strength = 0
+VAR effective_agility = 0
+VAR effective_intelligence = 0
 
 // Main story entry point
 -> story_start
@@ -56,34 +90,19 @@ VAR player_inventory = ()
     * [I'm a sailor - experienced with ships and the sea]
         ~ player_background = "sailor"
         ~ player_reputation = 2
-        ~ player_strength += 2
-        ~ player_constitution += 2
-        ~ player_agility += 1
-        ~ player_experience += 50
-        -> main_story
+        -> create_character
     * [I'm a merchant - skilled in trade and negotiation]
         ~ player_background = "merchant"
         ~ player_reputation = 1
-        ~ player_charisma += 2
-        ~ player_intelligence += 1
-        ~ player_wisdom += 1
-        ~ player_experience += 25
-        -> main_story
+        -> create_character
     * [I'm a warrior - trained in combat and survival]
         ~ player_background = "warrior"
         ~ player_reputation = 3
-        ~ player_strength += 3
-        ~ player_constitution += 1
-        ~ player_agility += 1
-        ~ player_experience += 75
-        -> main_story
+        -> create_character
     * [I'm a scholar - knowledgeable in history and lore]
         ~ player_background = "scholar"
         ~ player_reputation = 1
-        ~ player_intelligence += 3
-        ~ player_wisdom += 2
-        ~ player_experience += 100
-        -> main_story
+        -> create_character
 
 // Main story
 === main_story ===
@@ -111,6 +130,8 @@ VAR player_inventory = ()
         -> docks_scene
     * [Check your status]
         -> status_check
+    * [Check your inventory]
+        -> inventory_check
 
 // Tavern scene
 === tavern_scene ===
@@ -193,6 +214,11 @@ VAR player_inventory = ()
         ~ player_reputation += 1
         You ask around for employment opportunities.
         -> market_encounter
+    * [Buy a potion]
+        ~ item_name = "Health Potion"
+        -> add_item
+        You purchase a health potion for 5 gold.
+        -> market_encounter
     * [Return to crossroads]
         -> main_story
 
@@ -204,9 +230,8 @@ VAR player_inventory = ()
     
     * [Accept the job]
         ~ player_reputation += 3
-        ~ player_experience += 20
-        "I'll help you investigate. What can you tell me about the shipment?"
-        -> job_complete
+        ~ amount = 20
+        -> gain_experience
     * [Decline politely]
         ~ player_reputation += 1
         "I'm sorry, but I have other matters to attend to."
@@ -234,6 +259,16 @@ VAR player_inventory = ()
         ~ player_reputation += 1
         You examine the various vessels and their cargo.
         -> docks_encounter
+    * [Try to lift a heavy crate]
+        ~ difficulty = 12
+        -> strength_check
+        {strength_check_result:
+            You successfully lift the crate and impress the dock workers!
+            ~ player_reputation += 2
+        - else:
+            The crate is too heavy for you to lift.
+        }
+        -> docks_encounter
     * [Return to crossroads]
         -> main_story
 
@@ -245,54 +280,17 @@ VAR player_inventory = ()
     
     * [Investigate the warehouse]
         ~ player_reputation += 3
-        ~ player_experience += 20
-        "I'll check it out. What have you seen?"
-        -> job_complete
+        ~ amount = 20
+        -> gain_experience
     * [Ask for more details]
         ~ player_reputation += 1
         "What kind of strange activity?"
-        -> job_complete
+        ~ amount = 10
+        -> gain_experience
     * [Decline]
         ~ player_reputation += 1
         "Not my problem, friend."
         -> main_story
-
-// Job complete
-=== job_complete ===
-    You successfully complete your task and earn the gratitude of the locals.
-    
-    Your reputation in Longship Bay has grown to {player_reputation} points!
-    Your experience has increased to {player_experience} points!
-    
-    {player_experience >= experience_to_next_level:
-        -> level_up
-    }
-    
-    * [Continue exploring]
-        -> main_story
-    * [End your adventure]
-        -> story_end
-
-// Level up
-=== level_up ===
-    ~ player_level += 1
-    ~ player_experience -= experience_to_next_level
-    ~ experience_to_next_level = player_level * 100
-    
-    // Stat bonuses on level up
-    ~ player_strength += 1
-    ~ player_agility += 1
-    ~ player_intelligence += 1
-    ~ player_charisma += 1
-    ~ player_wisdom += 1
-    ~ player_constitution += 1
-    
-    Congratulations! You have reached level {player_level}!
-    
-    * [Continue exploring]
-        -> main_story
-    * [End your adventure]
-        -> story_end
 
 // Status check
 === status_check ===
@@ -322,6 +320,17 @@ VAR player_inventory = ()
             }
         }
     }
+    
+    * [Check buffs and debuffs]
+        -> describe_buffs
+        -> describe_debuffs
+        -> status_check
+    * [Return to story]
+        -> main_story
+
+// Inventory check
+=== inventory_check ===
+    -> list_inventory
     
     * [Return to story]
         -> main_story

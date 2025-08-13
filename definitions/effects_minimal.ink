@@ -1,58 +1,77 @@
 // Minimal Effects Definitions - Longship Project
-// This is a very simple, working version
+// This is a working, simplified version for use as a library
 
-// Effect types
-VAR effect_type_buff = 1
-VAR effect_type_debuff = 2
+// Effect management
+=== add_buff ===
+    // This knot can be called from the main story
+    // It expects effect_name to be set
+    
+    ~ player_buffs += effect_name
 
-// Effect durations
-VAR effect_duration_short = 3
-VAR effect_duration_medium = 10
+=== add_debuff ===
+    // This knot can be called from the main story
+    // It expects effect_name to be set
+    
+    ~ player_debuffs += effect_name
 
-// Effect variables
-VAR effect_name = ""
-VAR effect_type = 0
-VAR effect_duration = 0
-VAR effect_strength = 0
+=== remove_buff ===
+    // This knot can be called from the main story
+    // It expects effect_name to be set
+    
+    ~ player_buffs -= effect_name
 
-// Status effects (empty lists)
-VAR player_status_effects = ()
+=== remove_debuff ===
+    // This knot can be called from the main story
+    // It expects effect_name to be set
+    
+    ~ player_debuffs -= effect_name
 
-// Player stats (declared in characters_simple.ink)
+=== clear_all_effects ===
+    // This knot clears all buffs and debuffs
+    
+    ~ player_buffs = ()
+    ~ player_debuffs = ()
 
-// Simple effect application
+// Effect descriptions
+=== describe_buffs ===
+    // This knot describes current buffs
+    
+    {player_buffs ? ():
+        You have no active buffs.
+    - else:
+        Active buffs: {player_buffs}
+    }
+
+=== describe_debuffs ===
+    // This knot describes current debuffs
+    
+    {player_debuffs ? ():
+        You have no active debuffs.
+    - else:
+        Active debuffs: {player_debuffs}
+    }
+
+// Common effects
 === apply_strength_boost ===
-    ~ effect_name = "Strength Boost"
-    ~ effect_type = effect_type_buff
-    ~ effect_duration = effect_duration_medium
-    ~ effect_strength = 2
-    ~ player_strength += 2
-    The {effect_name} effect has been applied to you.
+    ~ player_buffs += "Strength Boost"
+    You feel stronger!
+
+=== apply_agility_boost ===
+    ~ player_buffs += "Agility Boost"
+    You feel more agile!
+
+=== apply_intelligence_boost ===
+    ~ player_buffs += "Intelligence Boost"
+    Your mind feels sharper!
 
 === apply_strength_penalty ===
-    ~ effect_name = "Strength Penalty"
-    ~ effect_type = effect_type_debuff
-    ~ effect_duration = effect_duration_short
-    ~ effect_strength = -2
-    ~ player_strength -= 2
-    The {effect_name} effect has been applied to you.
+    ~ player_debuffs += "Strength Penalty"
+    You feel weaker!
 
-// Simple effect removal
-=== remove_strength_boost ===
-    ~ player_strength -= 2
-    The Strength Boost has worn off.
+=== apply_agility_penalty ===
+    ~ player_debuffs += "Agility Penalty"
+    You feel less coordinated!
 
-=== remove_strength_penalty ===
-    ~ player_strength += 2
-    The Strength Penalty has worn off.
-
-// Effect selection
-=== get_effect_options ===
-    * [Apply Strength Boost]
-        -> apply_strength_boost
-    * [Apply Strength Penalty]
-        -> apply_strength_penalty
-    * [Remove Strength Boost]
-        -> remove_strength_boost
-    * [Remove Strength Penalty]
-        -> remove_strength_penalty
+=== apply_intelligence_penalty ===
+    ~ player_debuffs += "Intelligence Penalty"
+    Your mind feels foggy!

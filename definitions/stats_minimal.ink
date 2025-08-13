@@ -1,62 +1,103 @@
 // Minimal Stats Definitions - Longship Project
-// This is a very simple, working version
+// This is a working, simplified version for use as a library
 
-// Base stats (these should match characters_simple.ink)
-// Note: These are declared in characters_simple.ink, so we don't redeclare them here
-
-// Effective stats
-VAR effective_strength = 10
-VAR effective_agility = 10
-VAR effective_intelligence = 10
-VAR effective_charisma = 10
-VAR effective_wisdom = 10
-VAR effective_constitution = 10
-
-// Buffs and debuffs (empty lists)
-VAR player_buffs = ()
-VAR player_debuffs = ()
-
-// Experience (declared in characters_simple.ink)
-
-// Difficulty for checks
-VAR difficulty = 10
-
-// Simple stat calculation
+// Stat calculation functions
 === calculate_effective_strength ===
+    // This knot calculates effective strength including buffs/debuffs
+    // It expects player_strength, player_buffs, and player_debuffs to be set
+    // Sets effective_strength_result
+    
+    ~ effective_strength_result = player_strength
+    
+    {player_buffs ? "Strength Boost":
+        ~ effective_strength_result += 2
+    }
+    {player_debuffs ? "Strength Penalty":
+        ~ effective_strength_result -= 2
+    }
+
+=== calculate_effective_agility ===
+    // This knot calculates effective agility including buffs/debuffs
+    // It expects player_agility, player_buffs, and player_debuffs to be set
+    // Sets effective_agility_result
+    
+    ~ effective_agility_result = player_agility
+    
+    {player_buffs ? "Agility Boost":
+        ~ effective_agility_result += 2
+    }
+    {player_debuffs ? "Agility Penalty":
+        ~ effective_agility_result -= 2
+    }
+
+=== calculate_effective_intelligence ===
+    // This knot calculates effective intelligence including buffs/debuffs
+    // It expects player_intelligence, player_buffs, and player_debuffs to be set
+    // Sets effective_intelligence_result
+    
+    ~ effective_intelligence_result = player_intelligence
+    
+    {player_buffs ? "Intelligence Boost":
+        ~ effective_intelligence_result += 2
+    }
+    {player_debuffs ? "Intelligence Penalty":
+        ~ effective_intelligence_result -= 2
+    }
+
+// Skill check functions
+=== strength_check ===
+    // This knot performs a strength-based skill check
+    // It expects difficulty to be set
+    // Sets strength_check_result
+    
     ~ effective_strength = player_strength
-    {player_buffs ? "strength_boost":
+    {player_buffs ? "Strength Boost":
         ~ effective_strength += 2
     }
-    {player_debuffs ? "strength_penalty":
+    {player_debuffs ? "Strength Penalty":
         ~ effective_strength -= 2
     }
-    {effective_strength < 1:
-        ~ effective_strength = 1
-    }
-
-// Simple skill check
-=== perform_strength_check ===
-    -> calculate_effective_strength
+    
     {effective_strength >= difficulty:
-        You succeed with your strength check!
-        ~ player_experience += 10
-    }
-    {effective_strength < difficulty:
-        You fail the strength check.
-        ~ player_experience += 2
+        ~ strength_check_result = true
+    - else:
+        ~ strength_check_result = false
     }
 
-// Stat-based outcomes
-=== get_strength_outcome ===
-    {effective_strength >= 15:
-        Your impressive strength allows you to overcome the obstacle easily.
+=== agility_check ===
+    // This knot performs an agility-based skill check
+    // It expects difficulty to be set
+    // Sets agility_check_result
+    
+    ~ effective_agility = player_agility
+    {player_buffs ? "Agility Boost":
+        ~ effective_agility += 2
     }
-    {effective_strength >= 10:
-        Your strength is sufficient for the task.
+    {player_debuffs ? "Agility Penalty":
+        ~ effective_agility -= 2
     }
-    {effective_strength >= 5:
-        You struggle but manage to complete the task.
+    
+    {effective_agility >= difficulty:
+        ~ agility_check_result = true
+    - else:
+        ~ agility_check_result = false
     }
-    {effective_strength < 5:
-        Your lack of strength makes this task nearly impossible.
+
+=== intelligence_check ===
+    // This knot performs an intelligence-based skill check
+    // It expects difficulty to be set
+    // Sets intelligence_check_result
+    
+    ~ effective_intelligence = player_intelligence
+    {player_buffs ? "Intelligence Boost":
+        ~ effective_intelligence += 2
+    }
+    {player_debuffs ? "Intelligence Penalty":
+        ~ effective_intelligence -= 2
+    }
+    
+    {effective_intelligence >= difficulty:
+        ~ intelligence_check_result = true
+    - else:
+        ~ intelligence_check_result = false
     }
