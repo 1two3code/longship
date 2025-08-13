@@ -10,12 +10,16 @@
     // It expects item_name to be set
     
     ~ player_inventory += item_name
+    
+    -> main_story
 
 === remove_item ===
     // This knot can be called from the main story
     // It expects item_name to be set
     
     ~ player_inventory -= item_name
+    
+    -> main_story
 
 === check_item ===
     // This knot can be called from the main story
@@ -27,6 +31,8 @@
     - else:
         ~ has_item = false
     }
+    
+    -> main_story
 
 === list_inventory ===
     // This knot displays the player's inventory
@@ -37,3 +43,5 @@
         You are carrying:
         {player_inventory}
     }
+    
+    -> main_story

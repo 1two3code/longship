@@ -48,6 +48,8 @@
         ~ player_wisdom += 2
         ~ player_experience += 100
     }
+    
+    -> main_story
 
 // Character stat management
 === modify_stat ===
@@ -72,6 +74,8 @@
     {stat_name == "constitution":
         ~ player_constitution += amount
     }
+    
+    -> main_story
 
 // Character leveling system
 === gain_experience ===
@@ -84,6 +88,8 @@
     {player_experience >= experience_to_next_level:
         -> LEVEL_UP
     }
+    
+    -> main_story
 
 === LEVEL_UP ===
     ~ player_level += 1
@@ -99,6 +105,8 @@
     ~ player_constitution += 1
     
     Congratulations! You have reached level {player_level}!
+    
+    -> main_story
 
 // Character relationship management
 === modify_relationship ===
@@ -114,6 +122,8 @@
     {character == "townsfolk":
         ~ relationship_townsfolk += amount
     }
+    
+    -> main_story
 
 // Character background options
 === get_background_options ===

@@ -15,6 +15,8 @@
     {player_debuffs ? "Strength Penalty":
         ~ effective_strength_result -= 2
     }
+    
+    -> main_story
 
 === calculate_effective_agility ===
     // This knot calculates effective agility including buffs/debuffs
@@ -29,6 +31,8 @@
     {player_debuffs ? "Agility Penalty":
         ~ effective_agility_result -= 2
     }
+    
+    -> main_story
 
 === calculate_effective_intelligence ===
     // This knot calculates effective intelligence including buffs/debuffs
@@ -43,6 +47,8 @@
     {player_debuffs ? "Intelligence Penalty":
         ~ effective_intelligence_result -= 2
     }
+    
+    -> main_story
 
 // Skill check functions
 === strength_check ===
@@ -63,6 +69,8 @@
     - else:
         ~ strength_check_result = false
     }
+    
+    -> main_story
 
 === agility_check ===
     // This knot performs an agility-based skill check
@@ -82,6 +90,8 @@
     - else:
         ~ agility_check_result = false
     }
+    
+    -> main_story
 
 === intelligence_check ===
     // This knot performs an intelligence-based skill check
@@ -101,3 +111,5 @@
     - else:
         ~ intelligence_check_result = false
     }
+    
+    -> main_story
