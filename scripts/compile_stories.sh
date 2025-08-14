@@ -5,7 +5,7 @@
 
 INKLECATE_PATH=""
 STORY_DIR="stories"
-OUTPUT_DIR="web_player"
+OUTPUT_DIR="build/output"
 
 # Try to find inklecate
 if command -v inklecate &> /dev/null; then

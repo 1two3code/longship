@@ -146,6 +146,33 @@
       background: #27ae60;
       color: white;
     }
+
+    .quick-load {
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .quick-load p {
+      margin-bottom: 10px;
+      color: #7f8c8d;
+      font-size: 0.9em;
+    }
+
+    .quick-load-btn {
+      background: #95a5a6;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      margin: 2px;
+      cursor: pointer;
+      font-size: 0.9em;
+      transition: background 0.3s ease;
+    }
+
+    .quick-load-btn:hover {
+      background: #7f8c8d;
+    }
   </style>
 </head>
 
@@ -162,6 +189,11 @@
           📁 Load Story File (.json)
         </label>
         <input type="file" id="story-file" accept=".json">
+      </div>
+
+      <div class="quick-load">
+        <p>Quick load from output directory:</p>
+        <div id="quick-load-buttons"></div>
       </div>
 
       <div class="status" id="status">
@@ -365,6 +397,68 @@
       status.textContent = message;
       status.className = 'status ' + type;
     }
+
+    // Populate quick load buttons
+    function populateQuickLoadButtons() {
+      const quickLoadContainer = document.getElementById('quick-load-buttons');
+
+      // Try to load from output directory
+      fetch('output/')
+        .then(response => response.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          const links = doc.querySelectorAll('a[href$=".json"]');
+
+          if (links.length > 0) {
+            links.forEach(link => {
+              const filename = link.href.split('/').pop();
+              const button = document.createElement('button');
+              button.className = 'quick-load-btn';
+              button.textContent = filename.replace('.json', '');
+              button.onclick = () => loadStoryFromOutput(filename);
+              quickLoadContainer.appendChild(button);
+            });
+          } else {
+            quickLoadContainer.innerHTML = '<em>No compiled stories found in output directory</em>';
+          }
+        })
+        .catch(error => {
+          quickLoadContainer.innerHTML = '<em>Output directory not accessible</em>';
+        });
+    }
+
+    // Load story from output directory
+    function loadStoryFromOutput(filename) {
+      fetch(`output/${filename}`)
+        .then(response => response.json())
+        .then(storyContent => {
+          console.log('Story content loaded from output:', storyContent);
+
+          if (typeof Story !== 'undefined') {
+            console.log('Using Story');
+            story = new Story(storyContent);
+          } else if (typeof inkjs !== 'undefined' && inkjs.Story) {
+            console.log('Using inkjs.Story');
+            story = new inkjs.Story(storyContent);
+          } else {
+            console.log('Available globals:', Object.keys(window));
+            throw new Error('Ink runtime not available');
+          }
+
+          bindExternalFunctions();
+          currentStoryFile = filename;
+          updateStatus(`Story loaded: ${filename}`, 'success');
+          startStory();
+        })
+        .catch(error => {
+          updateStatus(`Error loading story: ${error.message}`, 'error');
+          console.error('Story loading error:', error);
+        });
+    }
+
+    // Initialize quick load buttons
+    populateQuickLoadButtons();
 
     // Drag and drop support
     document.addEventListener('dragover', function (e) {
