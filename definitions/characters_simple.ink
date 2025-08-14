@@ -69,9 +69,9 @@
     }
     
     // Initialize inventory and status
-    ~ player_inventory = ()
-    ~ player_buffs = ()
-    ~ player_debuffs = ()
+    ~ player_inventory = (Items.none)
+    ~ player_buffs = (Buffs.none)
+    ~ player_debuffs = (Debuffs.none)
     
     -> main_story
 

@@ -364,7 +364,7 @@ VAR combat_duration = 0
         -> market_encounter
     * [Buy a potion]
         ~ item_name = Items.health_potion
-        -> add_item
+        {add_item()}
         You purchase a health potion for 5 gold.
         -> market_encounter
     * [Haggle with merchants]
@@ -560,7 +560,7 @@ VAR combat_duration = 0
         {get_wisdom_outcome() == "excellent":
             Your wisdom helps you spot a hidden compartment in an old book. Inside, you find a mysterious map!
             ~ item_name = Items.ancient_map
-            -> add_item
+            {add_item()}
             ~ player_reputation += 3
             ~ amount = 20
             -> gain_experience
@@ -608,8 +608,8 @@ VAR combat_duration = 0
     }
     
     * [Check buffs and debuffs]
-        -> describe_buffs
-        -> describe_debuffs
+        {describe_buffs()}
+        {describe_debuffs()}
         -> status_check
     * [Check relationships]
         -> relationship_check
@@ -640,7 +640,7 @@ VAR combat_duration = 0
 
 // Inventory check
 === inventory_check ===
-    -> list_inventory
+    {list_inventory()}
     
     * [Use an item]
         -> item_use_menu
@@ -655,39 +655,39 @@ VAR combat_duration = 0
     
     * [Health Potion]
         ~ item_name = Items.health_potion
-        -> use_item
+        {use_item()}
         -> inventory_check
     * [Strength Potion]
         ~ item_name = Items.strength_potion
-        -> use_item
+        {use_item()}
         -> inventory_check
     * [Agility Potion]
         ~ item_name = Items.agility_potion
-        -> use_item
+        {use_item()}
         -> inventory_check
     * [Intelligence Potion]
         ~ item_name = Items.intelligence_potion
-        -> use_item
+        {use_item()}
         -> inventory_check
     * [Charisma Potion]
         ~ item_name = Items.charisma_potion
-        -> use_item
+        {use_item()}
         -> inventory_check
     * [Wisdom Potion]
         ~ item_name = Items.wisdom_potion
-        -> use_item
+        {use_item()}
         -> inventory_check
     * [Constitution Potion]
         ~ item_name = Items.constitution_potion
-        -> use_item
+        {use_item()}
         -> inventory_check
     * [Cutlass]
         ~ item_name = Items.cutlass
-        -> use_item
+        {use_item()}
         -> inventory_check
     * [Compass]
         ~ item_name = Items.compass
-        -> use_item
+        {use_item()}
         -> inventory_check
     * [Return to inventory]
         -> inventory_check
@@ -698,23 +698,19 @@ VAR combat_duration = 0
     
     * [Health Potion]
         ~ item_name = Items.health_potion
-        -> inspect_item
-        {item_description}
+        {inspect_item()}
         -> item_inspect_menu
     * [Cutlass]
         ~ item_name = Items.cutlass
-        -> inspect_item
-        {item_description}
+        {inspect_item()}
         -> item_inspect_menu
     * [Compass]
         ~ item_name = Items.compass
-        -> inspect_item
-        {item_description}
+        {inspect_item()}
         -> item_inspect_menu
     * [Ancient Map]
         ~ item_name = Items.ancient_map
-        -> inspect_item
-        {item_description}
+        {inspect_item()}
         -> item_inspect_menu
     * [Return to inventory]
         -> inventory_check
