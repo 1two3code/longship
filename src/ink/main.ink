@@ -1,10 +1,10 @@
 // Main Story - Longship Project
 // This file demonstrates comprehensive Ink narrative features with character system
 
-INCLUDE ../definitions/characters_simple.ink
-INCLUDE ../definitions/items_minimal.ink
-INCLUDE ../definitions/stats_minimal.ink
-INCLUDE ../definitions/effects_minimal.ink
+INCLUDE definitions/characters_simple.ink
+INCLUDE definitions/items_minimal.ink
+INCLUDE definitions/stats_minimal.ink
+INCLUDE definitions/effects_minimal.ink
 
 // Character system variables (declared in main story for definition files to use)
 VAR player_name = ""
