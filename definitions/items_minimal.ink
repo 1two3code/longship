@@ -9,23 +9,28 @@ VAR item_type_consumable = "consumable"
 VAR item_type_treasure = "treasure"
 VAR item_type_document = "document"
 
+// Helper function to get item name as string
+=== function get_item_name_string ===
+    // Use LIST_MIN to get the string representation of the list value
+    ~ return LIST_MIN(item_name)
+
 // Item management functions
 === function add_item ===
     // Add an item to the player's inventory
     {player_inventory ? item_name:
-        ~ return "You already have " + item_name + "."
+        ~ return "You already have " + get_item_name_string() + "."
     - else:
         ~ player_inventory += item_name
-        ~ return "You acquired " + item_name + "."
+        ~ return "You acquired " + get_item_name_string() + "."
     }
 
 === function remove_item ===
     // Remove an item from the player's inventory
     {player_inventory ? item_name:
         ~ player_inventory -= item_name
-        ~ return "You lost " + item_name + "."
+        ~ return "You lost " + get_item_name_string() + "."
     - else:
-        ~ return "You don't have " + item_name + "."
+        ~ return "You don't have " + get_item_name_string() + "."
     }
 
 === function check_item ===
@@ -110,7 +115,7 @@ VAR item_type_document = "document"
                                                     {item_name == Items.gold_coins:
                                                         ~ return "You count your gold coins. They jingle pleasantly."
                                                     - else:
-                                                        ~ return "You use " + item_name + "."
+                                                        ~ return "You use " + get_item_name_string() + "."
                                                     }
                                                 }
                                             }
@@ -193,7 +198,7 @@ VAR item_type_document = "document"
     ~ weapon_damage = amount
     ~ weapon_durability = 100
     ~ weapon_requirements = "strength:8"
-    ~ return "Weapon created: " + item_name
+            ~ return "Weapon created successfully."
 
 === function create_armor ===
     // Create an armor item
@@ -201,35 +206,35 @@ VAR item_type_document = "document"
     ~ armor_protection = amount
     ~ armor_weight = 2
     ~ armor_requirements = "constitution:8"
-    ~ return "Armor created: " + item_name
+            ~ return "Armor created successfully."
 
 === function create_tool ===
     // Create a tool item
     ~ tool_name = item_name
     ~ tool_effectiveness = amount
     ~ tool_requirements = "intelligence:8"
-    ~ return "Tool created: " + item_name
+            ~ return "Tool created successfully."
 
 === function create_consumable ===
     // Create a consumable item
     ~ consumable_name = item_name
     ~ consumable_effects = "constitution:5"
     ~ consumable_duration = 0
-    ~ return "Consumable created: " + item_name
+            ~ return "Consumable created successfully."
 
 === function create_treasure ===
     // Create a treasure item
     ~ treasure_name = item_name
     ~ treasure_value = amount
     ~ treasure_description = "A valuable item."
-    ~ return "Treasure created: " + item_name
+            ~ return "Treasure created successfully."
 
 === function create_document ===
     // Create a document item
     ~ document_name = item_name
     ~ document_content = "Important information."
     ~ document_requirements = "intelligence:10"
-    ~ return "Document created: " + item_name
+            ~ return "Document created successfully."
 
 === function get_item_value ===
     // Get the value of an item
@@ -264,7 +269,7 @@ VAR item_type_document = "document"
     {player_inventory ? item_name:
         ~ player_inventory -= item_name
         ~ player_inventory += "Gold Coins"
-        ~ return "You trade " + item_name + " for some gold coins."
+        ~ return "You trade " + get_item_name_string() + " for some gold coins."
     - else:
-        ~ return "You don't have " + item_name + " to trade."
+        ~ return "You don't have " + get_item_name_string() + " to trade."
     }

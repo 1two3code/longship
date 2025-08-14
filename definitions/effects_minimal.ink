@@ -7,6 +7,11 @@ VAR effect_type_debuff = "debuff"
 VAR effect_type_environmental = "environmental"
 VAR effect_type_combat = "combat"
 
+// Helper function to get effect name as string
+=== function get_effect_name_string ===
+    // Use LIST_MIN to get the string representation of the list value
+    ~ return LIST_MIN(effect_name)
+
 // Effect management functions
 === function apply_effect ===
     // Apply a status effect to the player
@@ -19,7 +24,7 @@ VAR effect_type_combat = "combat"
             // Add new buff
             ~ player_buffs += effect_name
             ~ effect_duration = duration
-            ~ return "Buff applied: " + effect_name
+            ~ return "Buff applied: " + get_effect_name_string()
         }
     - else:
         {effect_type == "debuff":
@@ -31,18 +36,18 @@ VAR effect_type_combat = "combat"
                 // Add new debuff
                 ~ player_debuffs += effect_name
                 ~ effect_duration = duration
-                ~ return "Debuff applied: " + effect_name
+                ~ return "Debuff applied: " + get_effect_name_string()
             }
         - else:
             {effect_type == "environmental":
                 ~ environmental_effect = effect_name
                 ~ environmental_duration = duration
-                ~ return "Environmental effect applied: " + effect_name
+                ~ return "Environmental effect applied: " + get_effect_name_string()
             - else:
                 {effect_type == "combat":
                     ~ combat_effect = effect_name
                     ~ combat_duration = duration
-                    ~ return "Combat effect applied: " + effect_name
+                    ~ return "Combat effect applied: " + get_effect_name_string()
                 }
             }
         }
@@ -53,7 +58,7 @@ VAR effect_type_combat = "combat"
     {effect_type == "buff":
         {player_buffs ? effect_name:
             ~ player_buffs -= effect_name
-            ~ return "The " + effect_name + " effect wears off."
+            ~ return "The " + get_effect_name_string() + " effect wears off."
         - else:
             ~ return "No buff effect to remove."
         }
@@ -61,7 +66,7 @@ VAR effect_type_combat = "combat"
         {effect_type == "debuff":
             {player_debuffs ? effect_name:
                 ~ player_debuffs -= effect_name
-                ~ return "The " + effect_name + " effect wears off."
+                ~ return "The " + get_effect_name_string() + " effect wears off."
             - else:
                 ~ return "No debuff effect to remove."
             }
@@ -93,7 +98,7 @@ VAR effect_type_combat = "combat"
     {effect_type == "buff":
         {player_buffs ? effect_name:
             ~ effect_intensity += 1
-            ~ return "The " + effect_name + " effect intensifies."
+            ~ return "The " + get_effect_name_string() + " effect intensifies."
         - else:
             ~ return "No buff effect to stack."
         }
@@ -101,7 +106,7 @@ VAR effect_type_combat = "combat"
         {effect_type == "debuff":
             {player_debuffs ? effect_name:
                 ~ effect_intensity += 1
-                ~ return "The " + effect_name + " effect intensifies."
+                ~ return "The " + get_effect_name_string() + " effect intensifies."
             - else:
                 ~ return "No debuff effect to stack."
             }
