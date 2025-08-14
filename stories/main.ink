@@ -250,12 +250,11 @@ VAR combat_duration = 0
         "Check the notice board outside. Always something available for someone with your skills."
         -> bar_interaction
     * [Ask about local rumors]
-        -> get_charisma_outcome
-        {charisma_outcome == "excellent":
+        {get_charisma_outcome() == "excellent":
             The bartender leans in close. "There's talk of a hidden treasure map in the old library. But you didn't hear it from me."
             ~ player_reputation += 2
         - else:
-            {charisma_outcome == "good":
+            {get_charisma_outcome() == "good":
                 "Well, there's always talk of treasure and adventure around here. Nothing specific though."
                 ~ player_reputation += 1
             - else:
@@ -277,13 +276,12 @@ VAR combat_duration = 0
         You overhear them discussing a recent voyage to the Free Cities. They mention rough weather and a mysterious island they passed.
         -> table_interaction
     * [Join their conversation]
-        -> get_charisma_outcome
-        {charisma_outcome == "excellent":
+        {get_charisma_outcome() == "excellent":
             ~ player_charisma += 1
             ~ player_reputation += 2
             They welcome you warmly and share stories of their adventures at sea. You learn about hidden coves and secret trade routes.
         - else:
-            {charisma_outcome == "good":
+            {get_charisma_outcome() == "good":
                 ~ player_charisma += 1
                 ~ player_reputation += 1
                 They welcome you warmly and share stories of their adventures at sea.
@@ -300,14 +298,13 @@ VAR combat_duration = 0
     The notice board is covered with various job postings and announcements.
     
     * [Crew needed for merchant vessel - 50 gold per day]
-        -> get_strength_outcome
-        {strength_outcome == "excellent":
+        {get_strength_outcome() == "excellent":
             The captain looks impressed by your physique. "You look like you can handle the rigging. Welcome aboard!"
             ~ player_reputation += 3
             ~ amount = 25
             -> gain_experience
         - else:
-            {strength_outcome == "good":
+            {get_strength_outcome() == "good":
                 "You'll do. Meet me at the docks at dawn."
                 ~ player_reputation += 1
                 ~ amount = 15
@@ -318,8 +315,7 @@ VAR combat_duration = 0
         }
         -> notice_board
     * [Escort caravan to inland city - 30 gold per day]
-        -> get_agility_outcome
-        {agility_outcome == "excellent":
+        {get_agility_outcome() == "excellent":
             "Your reflexes will serve us well on the road. You're hired!"
             ~ player_reputation += 2
             ~ amount = 20
@@ -329,14 +325,13 @@ VAR combat_duration = 0
         }
         -> notice_board
     * [Investigate missing fishermen - 100 gold reward]
-        -> get_intelligence_outcome
-        {intelligence_outcome == "excellent":
+        {get_intelligence_outcome() == "excellent":
             "A sharp mind is what we need for this mystery. Take the job."
             ~ player_reputation += 3
             ~ amount = 30
             -> gain_experience
         - else:
-            {intelligence_outcome == "good":
+            {get_intelligence_outcome() == "good":
                 "You might be able to help. Here's what we know..."
                 ~ player_reputation += 1
                 ~ amount = 15
@@ -373,14 +368,13 @@ VAR combat_duration = 0
         You purchase a health potion for 5 gold.
         -> market_encounter
     * [Haggle with merchants]
-        -> get_charisma_outcome
-        {charisma_outcome == "excellent":
+        {get_charisma_outcome() == "excellent":
             Your natural charm helps you get excellent deals. The merchants are impressed.
             ~ player_reputation += 2
             ~ amount = 10
             -> gain_experience
         - else:
-            {charisma_outcome == "good":
+            {get_charisma_outcome() == "good":
                 You manage to get a few good deals.
                 ~ player_reputation += 1
                 ~ amount = 5
@@ -432,8 +426,7 @@ VAR combat_duration = 0
         -> docks_encounter
     * [Try to lift a heavy crate]
         ~ difficulty = 12
-        -> strength_check
-        {strength_check_result:
+        {strength_check(difficulty):
             You successfully lift the crate and impress the dock workers!
             ~ player_reputation += 2
         - else:
@@ -441,14 +434,13 @@ VAR combat_duration = 0
         }
         -> docks_encounter
     * [Help with rigging]
-        -> get_agility_outcome
-        {agility_outcome == "excellent":
+        {get_agility_outcome() == "excellent":
             Your agility makes the rigging work easy. The sailors are impressed.
             ~ player_reputation += 2
             ~ amount = 15
             -> gain_experience
         - else:
-            {agility_outcome == "good":
+            {get_agility_outcome() == "good":
                 You manage to help with the rigging, though it's challenging.
                 ~ player_reputation += 1
                 ~ amount = 8
@@ -502,14 +494,13 @@ VAR combat_duration = 0
         You practice dodging and acrobatics. You feel more nimble!
         -> training_scene
     * [Practice combat techniques]
-        -> get_strength_outcome
-        {strength_outcome == "excellent":
+        {get_strength_outcome() == "excellent":
             Your strength makes you a formidable opponent in training. The other warriors are impressed.
             ~ player_reputation += 2
             ~ amount = 15
             -> gain_experience
         - else:
-            {strength_outcome == "good":
+            {get_strength_outcome() == "good":
                 You hold your own in training. You learn some new techniques.
                 ~ player_reputation += 1
                 ~ amount = 10
@@ -535,14 +526,13 @@ VAR combat_duration = 0
     }
     
     * [Research local history]
-        -> get_intelligence_outcome
-        {intelligence_outcome == "excellent":
+        {get_intelligence_outcome() == "excellent":
             Your sharp mind allows you to uncover fascinating details about Longship Bay's past.
             ~ player_reputation += 2
             ~ amount = 15
             -> gain_experience
         - else:
-            {intelligence_outcome == "good":
+            {get_intelligence_outcome() == "good":
                 You find some interesting information about the city's history.
                 ~ player_reputation += 1
                 ~ amount = 10
@@ -567,8 +557,7 @@ VAR combat_duration = 0
         }
         -> library_scene
     * [Look for treasure maps]
-        -> get_wisdom_outcome
-        {wisdom_outcome == "excellent":
+        {get_wisdom_outcome() == "excellent":
             Your wisdom helps you spot a hidden compartment in an old book. Inside, you find a mysterious map!
             ~ item_name = Items.ancient_map
             -> add_item
@@ -576,7 +565,7 @@ VAR combat_duration = 0
             ~ amount = 20
             -> gain_experience
         - else:
-            {wisdom_outcome == "good":
+            {get_wisdom_outcome() == "good":
                 You find some interesting references to hidden locations.
                 ~ player_reputation += 1
                 ~ amount = 10

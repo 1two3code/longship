@@ -2,401 +2,354 @@
 // Comprehensive stat management with skill checks, stat-based outcomes, and effective stat calculations
 
 // Stat calculation and management functions
-=== calculate_effective_strength ===
+=== function calculate_effective_strength ===
     // Calculate effective strength including buffs and debuffs
-    ~ effective_strength_result = player_strength
+    ~ temp result = player_strength
     
     // Apply buffs
     {player_buffs ? Buffs.strength_potion:
-        ~ effective_strength_result += 3
+        ~ result += 3
     }
     {player_buffs ? Buffs.well_rested:
-        ~ effective_strength_result += 1
+        ~ result += 1
     }
     {player_buffs ? Buffs.confident:
-        ~ effective_strength_result += 1
+        ~ result += 1
     }
     
     // Apply debuffs
     {player_debuffs ? Debuffs.tired:
-        ~ effective_strength_result -= 2
+        ~ result -= 2
     }
     {player_debuffs ? Debuffs.wounded:
-        ~ effective_strength_result -= 3
+        ~ result -= 3
     }
     {player_debuffs ? Debuffs.sick:
-        ~ effective_strength_result -= 2
+        ~ result -= 2
     }
     
     // Ensure minimum value
-    {effective_strength_result < 1:
-        ~ effective_strength_result = 1
+    {result < 1:
+        ~ result = 1
     }
     
-    -> main_story
+    ~ return result
 
-=== calculate_effective_agility ===
+=== function calculate_effective_agility ===
     // Calculate effective agility including buffs and debuffs
-    ~ effective_agility_result = player_agility
+    ~ temp result = player_agility
     
     // Apply buffs
     {player_buffs ? Buffs.agility_potion:
-        ~ effective_agility_result += 3
+        ~ result += 3
     }
     {player_buffs ? Buffs.well_rested:
-        ~ effective_agility_result += 1
+        ~ result += 1
     }
     {player_buffs ? Buffs.confident:
-        ~ effective_agility_result += 1
+        ~ result += 1
     }
     
     // Apply debuffs
     {player_debuffs ? Debuffs.tired:
-        ~ effective_agility_result -= 2
+        ~ result -= 2
     }
     {player_debuffs ? Debuffs.wounded:
-        ~ effective_agility_result -= 3
+        ~ result -= 3
     }
     {player_debuffs ? Debuffs.sick:
-        ~ effective_agility_result -= 2
+        ~ result -= 2
     }
     
     // Ensure minimum value
-    {effective_agility_result < 1:
-        ~ effective_agility_result = 1
+    {result < 1:
+        ~ result = 1
     }
     
-    -> main_story
+    ~ return result
 
-=== calculate_effective_intelligence ===
+=== function calculate_effective_intelligence ===
     // Calculate effective intelligence including buffs and debuffs
-    ~ effective_intelligence_result = player_intelligence
+    ~ temp result = player_intelligence
     
     // Apply buffs
     {player_buffs ? Buffs.intelligence_potion:
-        ~ effective_intelligence_result += 3
+        ~ result += 3
     }
     {player_buffs ? Buffs.well_rested:
-        ~ effective_intelligence_result += 1
+        ~ result += 1
     }
     {player_buffs ? Buffs.confident:
-        ~ effective_intelligence_result += 1
+        ~ result += 1
     }
     
     // Apply debuffs
     {player_debuffs ? Debuffs.tired:
-        ~ effective_intelligence_result -= 2
+        ~ result -= 2
     }
     {player_debuffs ? Debuffs.wounded:
-        ~ effective_intelligence_result -= 1
+        ~ result -= 1
     }
     {player_debuffs ? Debuffs.sick:
-        ~ effective_intelligence_result -= 2
+        ~ result -= 2
     }
     
     // Ensure minimum value
-    {effective_intelligence_result < 1:
-        ~ effective_intelligence_result = 1
+    {result < 1:
+        ~ result = 1
     }
     
-    -> main_story
+    ~ return result
 
-=== strength_check ===
+=== function strength_check(check_difficulty) ===
     // Perform a strength-based skill check
-    ~ difficulty = difficulty
-    -> calculate_effective_strength
-    
-    {effective_strength_result >= difficulty:
-        ~ strength_check_result = true
-    - else:
-        ~ strength_check_result = false
-    }
-    
-    -> main_story
+    ~ temp strength_value = calculate_effective_strength()
+    ~ return (strength_value >= check_difficulty)
 
-=== agility_check ===
+=== function agility_check(check_difficulty) ===
     // Perform an agility-based skill check
-    ~ difficulty = difficulty
-    -> calculate_effective_agility
-    
-    {effective_agility_result >= difficulty:
-        ~ agility_check_result = true
-    - else:
-        ~ agility_check_result = false
-    }
-    
-    -> main_story
+    ~ temp agility_value = calculate_effective_agility()
+    ~ return (agility_value >= check_difficulty)
 
-=== intelligence_check ===
+=== function intelligence_check(check_difficulty) ===
     // Perform an intelligence-based skill check
-    ~ difficulty = difficulty
-    -> calculate_effective_intelligence
-    
-    {effective_intelligence_result >= difficulty:
-        ~ intelligence_check_result = true
-    - else:
-        ~ intelligence_check_result = false
-    }
-    
-    -> main_story
+    ~ temp intelligence_value = calculate_effective_intelligence()
+    ~ return (intelligence_value >= check_difficulty)
 
-=== make_skill_check ===
+=== function make_skill_check(check_stat_name, check_difficulty) ===
     // Generic skill check function
-    {stat_name == "strength":
-        -> strength_check
+    {check_stat_name == "strength":
+        ~ return strength_check(check_difficulty)
     - else:
-        {stat_name == "agility":
-            -> agility_check
+        {check_stat_name == "agility":
+            ~ return agility_check(check_difficulty)
         - else:
-            {stat_name == "intelligence":
-                -> intelligence_check
+            {check_stat_name == "intelligence":
+                ~ return intelligence_check(check_difficulty)
             - else:
-                {stat_name == "charisma":
-                    ~ charisma_check_result = (player_charisma >= difficulty)
+                {check_stat_name == "charisma":
+                    ~ return (player_charisma >= check_difficulty)
                 - else:
-                    {stat_name == "wisdom":
-                        ~ wisdom_check_result = (player_wisdom >= difficulty)
+                    {check_stat_name == "wisdom":
+                        ~ return (player_wisdom >= check_difficulty)
                     - else:
-                        {stat_name == "constitution":
-                            ~ constitution_check_result = (player_constitution >= difficulty)
+                        {check_stat_name == "constitution":
+                            ~ return (player_constitution >= check_difficulty)
                         }
                     }
                 }
             }
         }
     }
-    
-    -> main_story
 
-=== get_strength_outcome ===
+=== function get_strength_outcome ===
     // Get a strength-based story outcome
-    -> calculate_effective_strength
+    ~ temp strength_value = calculate_effective_strength()
     
-    {effective_strength_result >= 18:
-        ~ strength_outcome = "exceptional"
+    {strength_value >= 18:
+        ~ return "exceptional"
     - else:
-        {effective_strength_result >= 15:
-            ~ strength_outcome = "excellent"
+        {strength_value >= 15:
+            ~ return "excellent"
         - else:
-            {effective_strength_result >= 12:
-                ~ strength_outcome = "good"
+            {strength_value >= 12:
+                ~ return "good"
             - else:
-                {effective_strength_result >= 9:
-                    ~ strength_outcome = "average"
+                {strength_value >= 9:
+                    ~ return "average"
                 - else:
-                    {effective_strength_result >= 6:
-                        ~ strength_outcome = "poor"
+                    {strength_value >= 6:
+                        ~ return "poor"
                     - else:
-                        ~ strength_outcome = "very_poor"
+                        ~ return "very_poor"
                     }
                 }
             }
         }
     }
-    
-    -> main_story
 
-=== get_agility_outcome ===
+=== function get_agility_outcome ===
     // Get an agility-based story outcome
-    -> calculate_effective_agility
+    ~ temp agility_value = calculate_effective_agility()
     
-    {effective_agility_result >= 18:
-        ~ agility_outcome = "exceptional"
+    {agility_value >= 18:
+        ~ return "exceptional"
     - else:
-        {effective_agility_result >= 15:
-            ~ agility_outcome = "excellent"
+        {agility_value >= 15:
+            ~ return "excellent"
         - else:
-            {effective_agility_result >= 12:
-                ~ agility_outcome = "good"
+            {agility_value >= 12:
+                ~ return "good"
             - else:
-                {effective_agility_result >= 9:
-                    ~ agility_outcome = "average"
+                {agility_value >= 9:
+                    ~ return "average"
                 - else:
-                    {effective_agility_result >= 6:
-                        ~ agility_outcome = "poor"
+                    {agility_value >= 6:
+                        ~ return "poor"
                     - else:
-                        ~ agility_outcome = "very_poor"
+                        ~ return "very_poor"
                     }
                 }
             }
         }
     }
-    
-    -> main_story
 
-=== get_intelligence_outcome ===
+=== function get_intelligence_outcome ===
     // Get an intelligence-based story outcome
-    -> calculate_effective_intelligence
+    ~ temp intelligence_value = calculate_effective_intelligence()
     
-    {effective_intelligence_result >= 18:
-        ~ intelligence_outcome = "exceptional"
+    {intelligence_value >= 18:
+        ~ return "exceptional"
     - else:
-        {effective_intelligence_result >= 15:
-            ~ intelligence_outcome = "excellent"
+        {intelligence_value >= 15:
+            ~ return "excellent"
         - else:
-            {effective_intelligence_result >= 12:
-                ~ intelligence_outcome = "good"
+            {intelligence_value >= 12:
+                ~ return "good"
             - else:
-                {effective_intelligence_result >= 9:
-                    ~ intelligence_outcome = "average"
+                {intelligence_value >= 9:
+                    ~ return "average"
                 - else:
-                    {effective_intelligence_result >= 6:
-                        ~ intelligence_outcome = "poor"
+                    {intelligence_value >= 6:
+                        ~ return "poor"
                     - else:
-                        ~ intelligence_outcome = "very_poor"
+                        ~ return "very_poor"
                     }
                 }
             }
         }
     }
-    
-    -> main_story
 
-=== get_charisma_outcome ===
+=== function get_charisma_outcome ===
     // Get a charisma-based story outcome
     {player_charisma >= 18:
-        ~ charisma_outcome = "exceptional"
+        ~ return "exceptional"
     - else:
         {player_charisma >= 15:
-            ~ charisma_outcome = "excellent"
+            ~ return "excellent"
         - else:
             {player_charisma >= 12:
-                ~ charisma_outcome = "good"
+                ~ return "good"
             - else:
                 {player_charisma >= 9:
-                    ~ charisma_outcome = "average"
+                    ~ return "average"
                 - else:
                     {player_charisma >= 6:
-                        ~ charisma_outcome = "poor"
+                        ~ return "poor"
                     - else:
-                        ~ charisma_outcome = "very_poor"
+                        ~ return "very_poor"
                     }
                 }
             }
         }
     }
-    
-    -> main_story
 
-=== get_wisdom_outcome ===
+=== function get_wisdom_outcome ===
     // Get a wisdom-based story outcome
     {player_wisdom >= 18:
-        ~ wisdom_outcome = "exceptional"
+        ~ return "exceptional"
     - else:
         {player_wisdom >= 15:
-            ~ wisdom_outcome = "excellent"
+            ~ return "excellent"
         - else:
             {player_wisdom >= 12:
-                ~ wisdom_outcome = "good"
+                ~ return "good"
             - else:
                 {player_wisdom >= 9:
-                    ~ wisdom_outcome = "average"
+                    ~ return "average"
                 - else:
                     {player_wisdom >= 6:
-                        ~ wisdom_outcome = "poor"
+                        ~ return "poor"
                     - else:
-                        ~ wisdom_outcome = "very_poor"
+                        ~ return "very_poor"
                     }
                 }
             }
         }
     }
-    
-    -> main_story
 
-=== get_constitution_outcome ===
+=== function get_constitution_outcome ===
     // Get a constitution-based story outcome
     {player_constitution >= 18:
-        ~ constitution_outcome = "exceptional"
+        ~ return "exceptional"
     - else:
         {player_constitution >= 15:
-            ~ constitution_outcome = "excellent"
+            ~ return "excellent"
         - else:
             {player_constitution >= 12:
-                ~ constitution_outcome = "good"
+                ~ return "good"
             - else:
                 {player_constitution >= 9:
-                    ~ constitution_outcome = "average"
+                    ~ return "average"
                 - else:
                     {player_constitution >= 6:
-                        ~ constitution_outcome = "poor"
+                        ~ return "poor"
                     - else:
-                        ~ constitution_outcome = "very_poor"
+                        ~ return "very_poor"
                     }
                 }
             }
         }
     }
-    
-    -> main_story
 
-=== calculate_effective_stat ===
+=== function calculate_effective_stat ===
     // Calculate effective stat with modifiers
     {stat_name == "strength":
-        -> calculate_effective_strength
-        ~ effective_stat_result = effective_strength_result
+        ~ return calculate_effective_strength()
     - else:
         {stat_name == "agility":
-            -> calculate_effective_agility
-            ~ effective_stat_result = effective_agility_result
+            ~ return calculate_effective_agility()
         - else:
             {stat_name == "intelligence":
-                -> calculate_effective_intelligence
-                ~ effective_stat_result = effective_intelligence_result
+                ~ return calculate_effective_intelligence()
             - else:
                 {stat_name == "charisma":
-                    ~ effective_stat_result = player_charisma
+                    ~ return player_charisma
                 - else:
                     {stat_name == "wisdom":
-                        ~ effective_stat_result = player_wisdom
+                        ~ return player_wisdom
                     - else:
                         {stat_name == "constitution":
-                            ~ effective_stat_result = player_constitution
+                            ~ return player_constitution
                         }
                     }
                 }
             }
         }
     }
-    
-    -> main_story
 
-=== get_stat_description ===
+=== function get_stat_description ===
     // Get a description of a stat value
     {stat_value >= 18:
-        ~ stat_description = "exceptional"
+        ~ return "exceptional"
     - else:
         {stat_value >= 15:
-            ~ stat_description = "excellent"
+            ~ return "excellent"
         - else:
             {stat_value >= 12:
-                ~ stat_description = "good"
+                ~ return "good"
             - else:
                 {stat_value >= 9:
-                    ~ stat_description = "average"
+                    ~ return "average"
                 - else:
                     {stat_value >= 6:
-                        ~ stat_description = "poor"
+                        ~ return "poor"
                     - else:
-                        ~ stat_description = "very_poor"
+                        ~ return "very_poor"
                     }
                 }
             }
         }
     }
-    
-    -> main_story
 
-=== compare_stats ===
+=== function compare_stats ===
     // Compare two stat values
     {stat1 > stat2:
-        ~ stat_comparison = "higher"
+        ~ return "higher"
     - else:
         {stat1 == stat2:
-            ~ stat_comparison = "equal"
+            ~ return "equal"
         - else:
-            ~ stat_comparison = "lower"
+            ~ return "lower"
         }
     }
-    
-    -> main_story
