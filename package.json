@@ -8,7 +8,8 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
-    "dev": "node scripts/dev.js",
+    "dev": "npx http-server build",
+    "clean": "rm -rf build",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -24,7 +25,9 @@
   "homepage": "https://github.com/1two3code/longship#readme",
   "dependencies": {
     "fs-extra": "^11.3.1",
-    "inkjs": "^2.3.2",
-    "inklecate": "^1.8.1"
+    "inkjs": "^2.3.2"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
   }
 }
