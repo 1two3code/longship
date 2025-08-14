@@ -2,8 +2,11 @@
 # This script compiles Ink stories and manages the project
 
 param(
+  [Parameter(Position = 0)]
   [string]$Action = "build",
+  [Parameter(Position = 1)]
   [string]$StoryFile = "stories/main.ink",
+  [Parameter(Position = 2)]
   [string]$OutputFile = "output/main.json"
 )
 
@@ -37,7 +40,7 @@ function Test-InkCompiler {
   }
 }
 
-# Build the main story
+# Build a story
 function Build-Story {
   param(
     [string]$InputFile,
@@ -68,27 +71,51 @@ function Build-Story {
   }
 }
 
-# Validate story structure
-function Test-StoryStructure {
-  Write-Host "Validating story structure..." -ForegroundColor Cyan
+# Validate project structure
+function Test-ProjectStructure {
+  Write-Host "Validating project structure..." -ForegroundColor Cyan
     
-  $requiredFiles = @(
-    "stories/main.ink",
-    "definitions/characters.ink",
-    "definitions/items.ink",
-    "definitions/stats.ink",
-    "definitions/effects.ink"
+  # Check for required directories
+  $requiredDirs = @(
+    "stories",
+    "definitions", 
+    "output",
+    "web_player"
+  )
+    
+  $missingDirs = @()
+  foreach ($dir in $requiredDirs) {
+    if (!(Test-Path $dir)) {
+      $missingDirs += $dir
+    }
+  }
+    
+  if ($missingDirs.Count -gt 0) {
+    Write-Host "Missing required directories:" -ForegroundColor Red
+    foreach ($dir in $missingDirs) {
+      Write-Host "  - $dir" -ForegroundColor Red
+    }
+    return $false
+  }
+    
+  # Check for definition files
+  $definitionFiles = @(
+    "definitions/characters_simple.ink",
+    "definitions/items_minimal.ink", 
+    "definitions/stats_minimal.ink",
+    "definitions/effects_minimal.ink",
+    "stories/main.ink"
   )
     
   $missingFiles = @()
-  foreach ($file in $requiredFiles) {
+  foreach ($file in $definitionFiles) {
     if (!(Test-Path $file)) {
       $missingFiles += $file
     }
   }
     
   if ($missingFiles.Count -gt 0) {
-    Write-Host "Missing required files:" -ForegroundColor Red
+    Write-Host "Missing definition files:" -ForegroundColor Red
     foreach ($file in $missingFiles) {
       Write-Host "  - $file" -ForegroundColor Red
     }
@@ -97,6 +124,19 @@ function Test-StoryStructure {
   else {
     Write-Host "All required files present!" -ForegroundColor Green
     return $true
+  }
+}
+
+# Build all stories
+function Build-AllStories {
+  Write-Host "Building all stories..." -ForegroundColor Cyan
+    
+  # Build main story
+  if (Test-Path "stories/main.ink") {
+    Build-Story -InputFile "stories/main.ink" -OutputFile "output/main.json"
+  }
+  else {
+    Write-Host "Main story not found: stories/main.ink" -ForegroundColor Yellow
   }
 }
 
@@ -114,27 +154,84 @@ function Show-ProjectStatus {
   Write-Host "Project Status:" -ForegroundColor Cyan
   Write-Host "==============" -ForegroundColor Cyan
     
+  # Count files by type
   $storyFiles = Get-ChildItem "stories" -Recurse -Filter "*.ink" | Measure-Object
   $definitionFiles = Get-ChildItem "definitions" -Recurse -Filter "*.ink" | Measure-Object
+  $outputFiles = Get-ChildItem "output" -Filter "*.json" | Measure-Object
     
   Write-Host "Story files: $($storyFiles.Count)" -ForegroundColor White
   Write-Host "Definition files: $($definitionFiles.Count)" -ForegroundColor White
+  Write-Host "Compiled stories: $($outputFiles.Count)" -ForegroundColor White
     
-  if (Test-Path "output/main.json") {
-    $outputSize = (Get-Item "output/main.json").Length
-    Write-Host "Compiled story size: $($outputSize) bytes" -ForegroundColor White
+  # Show definition files
+  Write-Host "`nDefinition Files:" -ForegroundColor Cyan
+  $defFiles = Get-ChildItem "definitions" -Filter "*.ink"
+  foreach ($file in $defFiles) {
+    Write-Host "  - $($file.Name)" -ForegroundColor White
   }
-  else {
-    Write-Host "No compiled story found" -ForegroundColor Yellow
+    
+  # Show story files
+  Write-Host "`nStory Files:" -ForegroundColor Cyan
+  $storyFiles = Get-ChildItem "stories" -Filter "*.ink"
+  foreach ($file in $storyFiles) {
+    Write-Host "  - $($file.Name)" -ForegroundColor White
+  }
+    
+  # Show compiled stories
+  if ($outputFiles.Count -gt 0) {
+    Write-Host "`nCompiled Stories:" -ForegroundColor Cyan
+    $outFiles = Get-ChildItem "output" -Filter "*.json"
+    foreach ($file in $outFiles) {
+      $size = (Get-Item $file.FullName).Length
+      Write-Host "  - $($file.Name) ($size bytes)" -ForegroundColor White
+    }
+  }
+}
+
+# Validate a specific story
+function Test-Story {
+  param(
+    [string]$StoryFile
+  )
+    
+  if (!(Test-Path $StoryFile)) {
+    Write-Host "Story file not found: $StoryFile" -ForegroundColor Red
+    return $false
+  }
+    
+  Write-Host "Validating story: $StoryFile" -ForegroundColor Cyan
+    
+  try {
+    & $script:inkCompiler $StoryFile
+    if ($LASTEXITCODE -eq 0) {
+      Write-Host "Story validation successful!" -ForegroundColor Green
+      return $true
+    }
+    else {
+      Write-Host "Story validation failed!" -ForegroundColor Red
+      return $false
+    }
+  }
+  catch {
+    Write-Host "Error validating story: $_" -ForegroundColor Red
+    return $false
   }
 }
 
 # Main execution
+$Action = $Action.Split(' ')[0]  # Take only the first word
 switch ($Action.ToLower()) {
   "build" {
     if (Test-InkCompiler) {
-      if (Test-StoryStructure) {
+      if (Test-ProjectStructure) {
         Build-Story -InputFile $StoryFile -OutputFile $OutputFile
+      }
+    }
+  }
+  "build-all" {
+    if (Test-InkCompiler) {
+      if (Test-ProjectStructure) {
+        Build-AllStories
       }
     }
   }
@@ -145,23 +242,39 @@ switch ($Action.ToLower()) {
     Show-ProjectStatus
   }
   "validate" {
-    Test-StoryStructure
+    Test-ProjectStructure
+  }
+  "test-story" {
+    if (Test-InkCompiler) {
+      Test-Story -StoryFile $StoryFile
+    }
   }
   "help" {
     Write-Host "Usage: .\build.ps1 [Action] [StoryFile] [OutputFile]" -ForegroundColor Yellow
     Write-Host "" -ForegroundColor White
     Write-Host "Actions:" -ForegroundColor White
-    Write-Host "  build     - Compile the story (default)" -ForegroundColor White
-    Write-Host "  clean     - Clean output directory" -ForegroundColor White
-    Write-Host "  status    - Show project status" -ForegroundColor White
-    Write-Host "  validate  - Validate story structure" -ForegroundColor White
-    Write-Host "  help      - Show this help message" -ForegroundColor White
+    Write-Host "  build       - Compile a specific story (default)" -ForegroundColor White
+    Write-Host "  build-all   - Compile all stories in the project" -ForegroundColor White
+    Write-Host "  clean       - Clean output directory" -ForegroundColor White
+    Write-Host "  status      - Show project status" -ForegroundColor White
+    Write-Host "  validate    - Validate project structure" -ForegroundColor White
+    Write-Host "  test-story  - Validate a specific story file" -ForegroundColor White
+    Write-Host "  help        - Show this help message" -ForegroundColor White
     Write-Host "" -ForegroundColor White
     Write-Host "Examples:" -ForegroundColor White
     Write-Host "  .\build.ps1" -ForegroundColor White
     Write-Host "  .\build.ps1 build stories/main.ink output/story.json" -ForegroundColor White
+    Write-Host "  .\build.ps1 build-all" -ForegroundColor White
+    Write-Host "  .\build.ps1 test-story stories/main.ink" -ForegroundColor White
     Write-Host "  .\build.ps1 clean" -ForegroundColor White
     Write-Host "  .\build.ps1 status" -ForegroundColor White
+    Write-Host "" -ForegroundColor White
+    Write-Host "Project Structure:" -ForegroundColor White
+    Write-Host "  stories/           - Main story files" -ForegroundColor White
+    Write-Host "  examples/          - Example stories" -ForegroundColor White
+    Write-Host "  definitions/       - Game system definitions" -ForegroundColor White
+    Write-Host "  output/            - Compiled JSON files" -ForegroundColor White
+    Write-Host "  web_player/        - Web player for stories" -ForegroundColor White
     Write-Host "" -ForegroundColor White
     Write-Host "Note: Requires inklecate compiler from https://github.com/inkle/ink" -ForegroundColor Yellow
   }
