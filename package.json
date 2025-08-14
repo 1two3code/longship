@@ -1,0 +1,23 @@
+{
+  "name": "longship",
+  "version": "1.0.0",
+  "description": "An interactive storytelling project built with Ink, featuring branching narratives, character management, item systems, and dynamic stat tracking.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1two3code/longship.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/1two3code/longship/issues"
+  },
+  "homepage": "https://github.com/1two3code/longship#readme"
+}

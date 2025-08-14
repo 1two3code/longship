@@ -8,8 +8,9 @@ set -e  # Exit on any error
 # Configuration
 BUILD_DIR="build"
 OUTPUT_DIR="$BUILD_DIR/output"
-WEB_PLAYER_DIR="web_player"
-STORY_DIR="stories"
+APP_DIR="src/app"
+JS_DIR="src/js"
+INK_DIR="src/ink"
 
 echo "🏗️  Building Longship project..."
 
@@ -24,7 +25,8 @@ echo "📚 Compiling Ink stories..."
 
 # Copy web player files to build directory
 echo "📋 Copying web player files..."
-cp -r "$WEB_PLAYER_DIR"/* "$BUILD_DIR/"
+cp -r "$APP_DIR"/* "$BUILD_DIR/"
+cp -r "$JS_DIR"/* "$BUILD_DIR/"
 
 echo "✅ Build complete!"
 echo ""

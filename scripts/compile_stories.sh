@@ -4,7 +4,7 @@
 # This script compiles .ink files to .json files for use with the web player
 
 INKLECATE_PATH=""
-STORY_DIR="stories"
+INK_DIR="src/ink"
 OUTPUT_DIR="build/output"
 
 # Try to find inklecate
@@ -21,14 +21,14 @@ else
 fi
 
 echo "Using inklecate: $INKLECATE_PATH"
-echo "Compiling stories from: $STORY_DIR"
+echo "Compiling stories from: $INK_DIR"
 echo "Output directory: $OUTPUT_DIR"
 
 # Create output directory if it doesn't exist
 mkdir -p "$OUTPUT_DIR"
 
 # Compile all .ink files
-for ink_file in "$STORY_DIR"/*.ink; do
+for ink_file in "$INK_DIR"/*.ink; do
     if [ -f "$ink_file" ]; then
         filename=$(basename "$ink_file" .ink)
         output_file="$OUTPUT_DIR/${filename}.json"
