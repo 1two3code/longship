@@ -1,31 +1,39 @@
-// Minimal Item Definitions - Longship Project
-// This is a working, simplified version for use as a library
+// Item System - Longship Project
+// Comprehensive item management with weapons, armor, tools, consumables, treasures, and documents
 
-// Item types (these will be declared in the main story)
-// VAR player_inventory = ()
+// Item type constants
+VAR item_type_weapon = "weapon"
+VAR item_type_armor = "armor"
+VAR item_type_tool = "tool"
+VAR item_type_consumable = "consumable"
+VAR item_type_treasure = "treasure"
+VAR item_type_document = "document"
 
-// Item management
+// Item management functions
 === add_item ===
-    // This knot can be called from the main story
-    // It expects item_name to be set
-    
-    ~ player_inventory += item_name
+    // Add an item to the player's inventory
+    {player_inventory ? item_name:
+        You already have {item_name}.
+    - else:
+        ~ player_inventory += item_name
+        You acquired {item_name}.
+    }
     
     -> main_story
 
 === remove_item ===
-    // This knot can be called from the main story
-    // It expects item_name to be set
-    
-    ~ player_inventory -= item_name
+    // Remove an item from the player's inventory
+    {player_inventory ? item_name:
+        ~ player_inventory -= item_name
+        You lost {item_name}.
+    - else:
+        You don't have {item_name}.
+    }
     
     -> main_story
 
 === check_item ===
-    // This knot can be called from the main story
-    // It expects item_name to be set
-    // Sets has_item to true/false
-    
+    // Check if player has a specific item
     {player_inventory ? item_name:
         ~ has_item = true
     - else:
@@ -34,14 +42,252 @@
     
     -> main_story
 
-=== list_inventory ===
-    // This knot displays the player's inventory
-    
-    {player_inventory ? ():
-        You don't have any items.
+=== use_item ===
+    // Use an item from inventory
+    {player_inventory ? item_name:
+        {item_name == "Health Potion":
+            ~ player_constitution += 5
+            {player_constitution > 20:
+                ~ player_constitution = 20
+            }
+            ~ player_inventory -= item_name
+            You drink the health potion and feel rejuvenated.
+        - else:
+            {item_name == "Strength Potion":
+                ~ player_strength += 3
+                {player_strength > 20:
+                    ~ player_strength = 20
+                }
+                ~ player_inventory -= item_name
+                You drink the strength potion and feel stronger.
+            - else:
+                {item_name == "Agility Potion":
+                    ~ player_agility += 3
+                    {player_agility > 20:
+                        ~ player_agility = 20
+                    }
+                    ~ player_inventory -= item_name
+                    You drink the agility potion and feel more nimble.
+                - else:
+                    {item_name == "Intelligence Potion":
+                        ~ player_intelligence += 3
+                        {player_intelligence > 20:
+                            ~ player_intelligence = 20
+                        }
+                        ~ player_inventory -= item_name
+                        You drink the intelligence potion and feel sharper.
+                    - else:
+                        {item_name == "Charisma Potion":
+                            ~ player_charisma += 3
+                            {player_charisma > 20:
+                                ~ player_charisma = 20
+                            }
+                            ~ player_inventory -= item_name
+                            You drink the charisma potion and feel more charming.
+                        - else:
+                            {item_name == "Wisdom Potion":
+                                ~ player_wisdom += 3
+                                {player_wisdom > 20:
+                                    ~ player_wisdom = 20
+                                }
+                                ~ player_inventory -= item_name
+                                You drink the wisdom potion and feel wiser.
+                            - else:
+                                {item_name == "Constitution Potion":
+                                    ~ player_constitution += 3
+                                    {player_constitution > 20:
+                                        ~ player_constitution = 20
+                                    }
+                                    ~ player_inventory -= item_name
+                                    You drink the constitution potion and feel more resilient.
+                                - else:
+                                    {item_name == "Cutlass":
+                                        You draw your cutlass. It gleams in the light.
+                                    - else:
+                                        {item_name == "Leather Jerkin":
+                                            You adjust your leather jerkin. It provides good protection.
+                                        - else:
+                                            {item_name == "Compass":
+                                                You check your compass. It points north.
+                                            - else:
+                                                {item_name == "Ancient Map":
+                                                    You study the ancient map. It shows hidden locations.
+                                                - else:
+                                                    {item_name == "Gold Coins":
+                                                        You count your gold coins. They jingle pleasantly.
+                                                    - else:
+                                                        You use {item_name}.
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     - else:
-        You are carrying:
+        You don't have {item_name}.
+    }
+    
+    -> main_story
+
+=== inspect_item ===
+    // Get detailed information about an item
+    {item_name == "Health Potion":
+        ~ item_description = "A red potion that restores health and vitality. Restores 5 constitution points."
+    - else:
+        {item_name == "Strength Potion":
+            ~ item_description = "A blue potion that temporarily increases strength. +3 strength for one use."
+        - else:
+            {item_name == "Agility Potion":
+                ~ item_description = "A green potion that enhances agility and reflexes. +3 agility for one use."
+            - else:
+                {item_name == "Intelligence Potion":
+                    ~ item_description = "A purple potion that sharpens the mind. +3 intelligence for one use."
+                - else:
+                    {item_name == "Charisma Potion":
+                        ~ item_description = "A golden potion that enhances charm and persuasion. +3 charisma for one use."
+                    - else:
+                        {item_name == "Wisdom Potion":
+                            ~ item_description = "A silver potion that increases wisdom and insight. +3 wisdom for one use."
+                        - else:
+                            {item_name == "Constitution Potion":
+                                ~ item_description = "A brown potion that improves endurance and health. +3 constitution for one use."
+                            - else:
+                                {item_name == "Cutlass":
+                                    ~ item_description = "A well-crafted naval sword. Damage: 8, Durability: 100, Requires: Strength 8"
+                                - else:
+                                    {item_name == "Leather Jerkin":
+                                        ~ item_description = "Light leather armor offering decent protection. Protection: 3, Weight: 2, Requires: Constitution 8"
+                                    - else:
+                                        {item_name == "Compass":
+                                            ~ item_description = "A reliable navigation tool. Helps with direction finding and navigation checks."
+                                        - else:
+                                            {item_name == "Ancient Map":
+                                                ~ item_description = "An old map showing hidden locations and secret passages. May reveal special areas."
+                                            - else:
+                                                {item_name == "Gold Coins":
+                                                    ~ item_description = "Valuable currency. Can be used for trading and purchasing items."
+                                                - else:
+                                                    ~ item_description = "A mysterious item of unknown properties."
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    -> main_story
+
+=== list_inventory ===
+    // Display the player's inventory
+    {player_inventory:
+        Your inventory contains:
         {player_inventory}
+    - else:
+        Your inventory is empty.
+    }
+    
+    -> main_story
+
+=== create_weapon ===
+    // Create a weapon item
+    ~ weapon_name = item_name
+    ~ weapon_damage = amount
+    ~ weapon_durability = 100
+    ~ weapon_requirements = "strength:8"
+    
+    -> main_story
+
+=== create_armor ===
+    // Create an armor item
+    ~ armor_name = item_name
+    ~ armor_protection = amount
+    ~ armor_weight = 2
+    ~ armor_requirements = "constitution:8"
+    
+    -> main_story
+
+=== create_tool ===
+    // Create a tool item
+    ~ tool_name = item_name
+    ~ tool_effectiveness = amount
+    ~ tool_requirements = "intelligence:8"
+    
+    -> main_story
+
+=== create_consumable ===
+    // Create a consumable item
+    ~ consumable_name = item_name
+    ~ consumable_effects = "constitution:5"
+    ~ consumable_duration = 0
+    
+    -> main_story
+
+=== create_treasure ===
+    // Create a treasure item
+    ~ treasure_name = item_name
+    ~ treasure_value = amount
+    ~ treasure_description = "A valuable item."
+    
+    -> main_story
+
+=== create_document ===
+    // Create a document item
+    ~ document_name = item_name
+    ~ document_content = "Important information."
+    ~ document_requirements = "intelligence:10"
+    
+    -> main_story
+
+=== get_item_value ===
+    // Get the value of an item
+    {item_name == "Gold Coins":
+        ~ item_value = 100
+    - else:
+        {item_name == "Health Potion":
+            ~ item_value = 25
+        - else:
+            {item_name == "Cutlass":
+                ~ item_value = 150
+            - else:
+                {item_name == "Leather Jerkin":
+                    ~ item_value = 80
+                - else:
+                    {item_name == "Compass":
+                        ~ item_value = 50
+                    - else:
+                        {item_name == "Ancient Map":
+                            ~ item_value = 200
+                        - else:
+                            ~ item_value = 10
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    -> main_story
+
+=== trade_item ===
+    // Trade an item for another item or currency
+    {player_inventory ? item_name:
+        ~ player_inventory -= item_name
+        ~ player_inventory += "Gold Coins"
+        You trade {item_name} for some gold coins.
+    - else:
+        You don't have {item_name} to trade.
     }
     
     -> main_story

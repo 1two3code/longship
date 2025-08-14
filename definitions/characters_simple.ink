@@ -1,161 +1,319 @@
-// Simple Character Definitions - Longship Project
-// This is a working, simplified version for use as a library
+// Character System - Longship Project
+// Comprehensive character management with stats, relationships, and development
 
-// Base character stats (these will be declared in the main story)
-// VAR player_strength = 10
-// VAR player_agility = 10
-// VAR player_intelligence = 10
-// VAR player_charisma = 10
-// VAR player_wisdom = 10
-// VAR player_constitution = 10
-
-// Character experience and leveling (these will be declared in the main story)
-// VAR player_experience = 0
-// VAR player_level = 1
-// VAR experience_to_next_level = 100
-
-// Character relationships (these will be declared in the main story)
-// VAR relationship_captain = 0
-// VAR relationship_crew = 0
-// VAR relationship_townsfolk = 0
-
-// Character creation and customization
+// Character creation and management functions
 === create_character ===
-    // This knot can be called from the main story
-    // It expects player_name and player_background to be set
+    // Set character name and background
+    ~ player_name = player_name
+    ~ player_background = player_background
     
-    // Apply background bonuses
+    // Initialize base stats based on background
     {player_background == "sailor":
-        ~ player_strength += 2
-        ~ player_constitution += 2
-        ~ player_agility += 1
-        ~ player_experience += 50
+        ~ player_strength = 12
+        ~ player_agility = 11
+        ~ player_intelligence = 9
+        ~ player_charisma = 10
+        ~ player_wisdom = 10
+        ~ player_constitution = 12
+        ~ player_experience = 0
+        ~ player_level = 1
+        ~ experience_to_next_level = 100
+        ~ relationship_captain = 2
+        ~ relationship_crew = 1
+        ~ relationship_townsfolk = 0
+    - else:
+        {player_background == "merchant":
+            ~ player_strength = 8
+            ~ player_agility = 9
+            ~ player_intelligence = 12
+            ~ player_charisma = 13
+            ~ player_wisdom = 11
+            ~ player_constitution = 9
+            ~ player_experience = 0
+            ~ player_level = 1
+            ~ experience_to_next_level = 100
+            ~ relationship_captain = 0
+            ~ relationship_crew = 0
+            ~ relationship_townsfolk = 2
+        - else:
+            {player_background == "warrior":
+                ~ player_strength = 14
+                ~ player_agility = 12
+                ~ player_intelligence = 8
+                ~ player_charisma = 9
+                ~ player_wisdom = 10
+                ~ player_constitution = 13
+                ~ player_experience = 0
+                ~ player_level = 1
+                ~ experience_to_next_level = 100
+                ~ relationship_captain = 1
+                ~ relationship_crew = 0
+                ~ relationship_townsfolk = 1
+            - else:
+                {player_background == "scholar":
+                    ~ player_strength = 7
+                    ~ player_agility = 8
+                    ~ player_intelligence = 14
+                    ~ player_charisma = 10
+                    ~ player_wisdom = 13
+                    ~ player_constitution = 8
+                    ~ player_experience = 0
+                    ~ player_level = 1
+                    ~ experience_to_next_level = 100
+                    ~ relationship_captain = 0
+                    ~ relationship_crew = 0
+                    ~ relationship_townsfolk = 1
+                }
+            }
+        }
     }
-    {player_background == "merchant":
-        ~ player_charisma += 2
-        ~ player_intelligence += 1
-        ~ player_wisdom += 1
-        ~ player_experience += 25
-    }
-    {player_background == "warrior":
-        ~ player_strength += 3
-        ~ player_constitution += 1
-        ~ player_agility += 1
-        ~ player_experience += 75
-    }
-    {player_background == "scholar":
-        ~ player_intelligence += 3
-        ~ player_wisdom += 2
-        ~ player_experience += 100
-    }
+    
+    // Initialize inventory and status
+    ~ player_inventory = ()
+    ~ player_buffs = ()
+    ~ player_debuffs = ()
     
     -> main_story
 
-// Character stat management
 === modify_stat ===
-    // This knot can be called from the main story
-    // It expects stat_name and amount to be set
-    
+    // Modify a character stat by the specified amount
     {stat_name == "strength":
         ~ player_strength += amount
+    - else:
+        {stat_name == "agility":
+            ~ player_agility += amount
+        - else:
+            {stat_name == "intelligence":
+                ~ player_intelligence += amount
+            - else:
+                {stat_name == "charisma":
+                    ~ player_charisma += amount
+                - else:
+                    {stat_name == "wisdom":
+                        ~ player_wisdom += amount
+                    - else:
+                        {stat_name == "constitution":
+                            ~ player_constitution += amount
+                        }
+                    }
+                }
+            }
+        }
     }
-    {stat_name == "agility":
-        ~ player_agility += amount
+    
+    // Ensure stats don't go below 1 or above 20
+    {player_strength < 1:
+        ~ player_strength = 1
     }
-    {stat_name == "intelligence":
-        ~ player_intelligence += amount
+    {player_agility < 1:
+        ~ player_agility = 1
     }
-    {stat_name == "charisma":
-        ~ player_charisma += amount
+    {player_intelligence < 1:
+        ~ player_intelligence = 1
     }
-    {stat_name == "wisdom":
-        ~ player_wisdom += amount
+    {player_charisma < 1:
+        ~ player_charisma = 1
     }
-    {stat_name == "constitution":
-        ~ player_constitution += amount
+    {player_wisdom < 1:
+        ~ player_wisdom = 1
+    }
+    {player_constitution < 1:
+        ~ player_constitution = 1
+    }
+    
+    {player_strength > 20:
+        ~ player_strength = 20
+    }
+    {player_agility > 20:
+        ~ player_agility = 20
+    }
+    {player_intelligence > 20:
+        ~ player_intelligence = 20
+    }
+    {player_charisma > 20:
+        ~ player_charisma = 20
+    }
+    {player_wisdom > 20:
+        ~ player_wisdom = 20
+    }
+    {player_constitution > 20:
+        ~ player_constitution = 20
     }
     
     -> main_story
 
-// Character leveling system
 === gain_experience ===
-    // This knot can be called from the main story
-    // It expects amount to be set
-    
+    // Award experience points and handle leveling
     ~ player_experience += amount
     
     // Check for level up
     {player_experience >= experience_to_next_level:
-        -> LEVEL_UP
+        -> level_up
     }
     
     -> main_story
 
-=== LEVEL_UP ===
+=== level_up ===
     ~ player_level += 1
     ~ player_experience -= experience_to_next_level
     ~ experience_to_next_level = player_level * 100
     
-    // Stat bonuses on level up
-    ~ player_strength += 1
-    ~ player_agility += 1
-    ~ player_intelligence += 1
-    ~ player_charisma += 1
-    ~ player_wisdom += 1
-    ~ player_constitution += 1
-    
-    Congratulations! You have reached level {player_level}!
+    // Award stat points based on background
+    {player_background == "sailor":
+        ~ player_strength += 1
+        ~ player_constitution += 1
+    - else:
+        {player_background == "merchant":
+            ~ player_charisma += 1
+            ~ player_intelligence += 1
+        - else:
+            {player_background == "warrior":
+                ~ player_strength += 1
+                ~ player_agility += 1
+            - else:
+                {player_background == "scholar":
+                    ~ player_intelligence += 1
+                    ~ player_wisdom += 1
+                }
+            }
+        }
+    }
     
     -> main_story
 
-// Character relationship management
 === modify_relationship ===
-    // This knot can be called from the main story
-    // It expects character and amount to be set
-    
+    // Modify relationship with a specific character
     {character == "captain":
         ~ relationship_captain += amount
-    }
-    {character == "crew":
-        ~ relationship_crew += amount
-    }
-    {character == "townsfolk":
-        ~ relationship_townsfolk += amount
+        {relationship_captain < -5:
+            ~ relationship_captain = -5
+        }
+        {relationship_captain > 10:
+            ~ relationship_captain = 10
+        }
+    - else:
+        {character == "crew":
+            ~ relationship_crew += amount
+            {relationship_crew < -5:
+                ~ relationship_crew = -5
+            }
+            {relationship_crew > 10:
+                ~ relationship_crew = 10
+            }
+        - else:
+            {character == "townsfolk":
+                ~ relationship_townsfolk += amount
+                {relationship_townsfolk < -5:
+                    ~ relationship_townsfolk = -5
+                }
+                {relationship_townsfolk > 10:
+                    ~ relationship_townsfolk = 10
+                }
+            }
+        }
     }
     
     -> main_story
 
-// Character background options
-=== get_background_options ===
-    * [Sailor - Experienced with ships and the sea]
-        -> SAILOR_BACKGROUND
-    * [Merchant - Skilled in trade and negotiation]
-        -> MERCHANT_BACKGROUND
-    * [Warrior - Trained in combat and survival]
-        -> WARRIOR_BACKGROUND
-    * [Scholar - Knowledgeable in history and lore]
-        -> SCHOLAR_BACKGROUND
-
-=== SAILOR_BACKGROUND ===
-    You've spent years working on various vessels, learning the ways of the sea. Your experience with rigging, navigation, and ship maintenance will serve you well on this voyage.
+=== get_relationship_status ===
+    // Get the status of a relationship (returns a string)
+    {character == "captain":
+        {relationship_captain >= 8:
+            ~ relationship_status = "excellent"
+        }
+        {relationship_captain >= 5:
+            ~ relationship_status = "good"
+        }
+        {relationship_captain >= 2:
+            ~ relationship_status = "friendly"
+        }
+        {relationship_captain >= -1:
+            ~ relationship_status = "neutral"
+        }
+        {relationship_captain >= -4:
+            ~ relationship_status = "unfriendly"
+        }
+        {relationship_captain < -4:
+            ~ relationship_status = "hostile"
+        }
+    - else:
+        {character == "crew":
+            {relationship_crew >= 8:
+                ~ relationship_status = "excellent"
+            }
+            {relationship_crew >= 5:
+                ~ relationship_status = "good"
+            }
+            {relationship_crew >= 2:
+                ~ relationship_status = "friendly"
+            }
+            {relationship_crew >= -1:
+                ~ relationship_status = "neutral"
+            }
+            {relationship_crew >= -4:
+                ~ relationship_status = "unfriendly"
+            }
+            {relationship_crew < -4:
+                ~ relationship_status = "hostile"
+            }
+        - else:
+            {character == "townsfolk":
+                {relationship_townsfolk >= 8:
+                    ~ relationship_status = "excellent"
+                }
+                {relationship_townsfolk >= 5:
+                    ~ relationship_status = "good"
+                }
+                {relationship_townsfolk >= 2:
+                    ~ relationship_status = "friendly"
+                }
+                {relationship_townsfolk >= -1:
+                    ~ relationship_status = "neutral"
+                }
+                {relationship_townsfolk >= -4:
+                    ~ relationship_status = "unfriendly"
+                }
+                {relationship_townsfolk < -4:
+                    ~ relationship_status = "hostile"
+                }
+            }
+        }
+    }
     
+    -> main_story
+
+=== get_character_summary ===
+    // Generate a character summary for display
+    ~ character_summary = "Name: " + player_name + "\n"
+    ~ character_summary += "Background: " + player_background + "\n"
+    ~ character_summary += "Level: " + player_level + "\n"
+    ~ character_summary += "Experience: " + player_experience + "/" + experience_to_next_level + "\n"
+    ~ character_summary += "Strength: " + player_strength + "\n"
+    ~ character_summary += "Agility: " + player_agility + "\n"
+    ~ character_summary += "Intelligence: " + player_intelligence + "\n"
+    ~ character_summary += "Charisma: " + player_charisma + "\n"
+    ~ character_summary += "Wisdom: " + player_wisdom + "\n"
+    ~ character_summary += "Constitution: " + player_constitution + "\n"
+    
+    -> main_story
+
+// Background-specific character creation flows
+=== SAILOR_BACKGROUND ===
     ~ player_background = "sailor"
+    ~ player_reputation = 2
     -> create_character
 
 === MERCHANT_BACKGROUND ===
-    Your time in the markets has taught you how to read people and negotiate deals. Your knowledge of trade routes and local customs could prove valuable.
-    
     ~ player_background = "merchant"
+    ~ player_reputation = 1
     -> create_character
 
 === WARRIOR_BACKGROUND ===
-    Your combat training has prepared you for the dangers of the sea. Your strength and discipline will help protect both yourself and your crewmates.
-    
     ~ player_background = "warrior"
+    ~ player_reputation = 3
     -> create_character
 
 === SCHOLAR_BACKGROUND ===
-    Your studies have given you knowledge of ancient maps, forgotten languages, and the history of the seas. Your wisdom might uncover secrets others would miss.
-    
     ~ player_background = "scholar"
+    ~ player_reputation = 1
     -> create_character

@@ -1,5 +1,5 @@
-// Simple Story Example - Longship Project
-// This file demonstrates basic Ink narrative features with character system
+// Main Story - Longship Project
+// This file demonstrates comprehensive Ink narrative features with character system
 
 INCLUDE ../definitions/characters_simple.ink
 INCLUDE ../definitions/items_minimal.ink
@@ -41,6 +41,10 @@ VAR amount = 0
 VAR character = ""
 VAR difficulty = 10
 VAR effect_name = ""
+VAR effect_type = ""
+VAR duration = 0
+VAR effect_duration = 0
+VAR effect_intensity = 1
 
 // Result variables for definition file calls
 VAR has_item = false
@@ -50,9 +54,66 @@ VAR effective_intelligence_result = 0
 VAR strength_check_result = false
 VAR agility_check_result = false
 VAR intelligence_check_result = false
+VAR charisma_check_result = false
+VAR wisdom_check_result = false
+VAR constitution_check_result = false
 VAR effective_strength = 0
 VAR effective_agility = 0
 VAR effective_intelligence = 0
+
+// Additional result variables
+VAR relationship_status = ""
+VAR character_summary = ""
+VAR item_description = ""
+VAR item_value = 0
+VAR effective_stat_result = 0
+VAR stat_description = ""
+VAR stat_comparison = ""
+VAR effect_active = false
+VAR effect_description = ""
+VAR total_effects = 0
+VAR effect_summary = ""
+
+// Item creation variables
+VAR weapon_name = ""
+VAR weapon_damage = 0
+VAR weapon_durability = 0
+VAR weapon_requirements = ""
+VAR armor_name = ""
+VAR armor_protection = 0
+VAR armor_weight = 0
+VAR armor_requirements = ""
+VAR tool_name = ""
+VAR tool_effectiveness = 0
+VAR tool_requirements = ""
+VAR consumable_name = ""
+VAR consumable_effects = ""
+VAR consumable_duration = 0
+VAR treasure_name = ""
+VAR treasure_value = 0
+VAR treasure_description = ""
+VAR document_name = ""
+VAR document_content = ""
+VAR document_requirements = ""
+
+// Stat comparison variables
+VAR stat_value = 0
+VAR stat1 = 0
+VAR stat2 = 0
+
+// Stat outcome variables
+VAR strength_outcome = ""
+VAR agility_outcome = ""
+VAR intelligence_outcome = ""
+VAR charisma_outcome = ""
+VAR wisdom_outcome = ""
+VAR constitution_outcome = ""
+
+// Environmental and combat effects
+VAR environmental_effect = ""
+VAR environmental_duration = 0
+VAR combat_effect = ""
+VAR combat_duration = 0
 
 // Main story entry point
 -> story_start
@@ -132,6 +193,10 @@ VAR effective_intelligence = 0
         -> status_check
     * [Check your inventory]
         -> inventory_check
+    * [Visit the training grounds]
+        -> training_scene
+    * [Explore the library]
+        -> library_scene
 
 // Tavern scene
 === tavern_scene ===
@@ -157,6 +222,8 @@ VAR effective_intelligence = 0
         -> bar_interaction
     * [Find a table]
         -> table_interaction
+    * [Check the notice board]
+        -> notice_board
     * [Return to crossroads]
         -> main_story
 
@@ -175,6 +242,20 @@ VAR effective_intelligence = 0
         ~ player_reputation += 1
         "Check the notice board outside. Always something available for someone with your skills."
         -> bar_interaction
+    * [Ask about local rumors]
+        -> get_charisma_outcome
+        {charisma_outcome == "excellent":
+            The bartender leans in close. "There's talk of a hidden treasure map in the old library. But you didn't hear it from me."
+            ~ player_reputation += 2
+        - else:
+            {charisma_outcome == "good":
+                "Well, there's always talk of treasure and adventure around here. Nothing specific though."
+                ~ player_reputation += 1
+            - else:
+                "I don't gossip with strangers," the bartender says gruffly.
+            }
+        }
+        -> bar_interaction
     * [Return to tavern entrance]
         -> tavern_scene
 
@@ -189,10 +270,75 @@ VAR effective_intelligence = 0
         You overhear them discussing a recent voyage to the Free Cities. They mention rough weather and a mysterious island they passed.
         -> table_interaction
     * [Join their conversation]
-        ~ player_charisma += 1
-        ~ player_reputation += 1
-        They welcome you warmly and share stories of their adventures at sea.
+        -> get_charisma_outcome
+        {charisma_outcome == "excellent":
+            ~ player_charisma += 1
+            ~ player_reputation += 2
+            They welcome you warmly and share stories of their adventures at sea. You learn about hidden coves and secret trade routes.
+        - else:
+            {charisma_outcome == "good":
+                ~ player_charisma += 1
+                ~ player_reputation += 1
+                They welcome you warmly and share stories of their adventures at sea.
+            - else:
+                They give you polite nods but seem uninterested in conversation.
+            }
+        }
         -> table_interaction
+    * [Return to tavern entrance]
+        -> tavern_scene
+
+// Notice board
+=== notice_board ===
+    The notice board is covered with various job postings and announcements.
+    
+    * [Crew needed for merchant vessel - 50 gold per day]
+        -> get_strength_outcome
+        {strength_outcome == "excellent":
+            The captain looks impressed by your physique. "You look like you can handle the rigging. Welcome aboard!"
+            ~ player_reputation += 3
+            ~ amount = 25
+            -> gain_experience
+        - else:
+            {strength_outcome == "good":
+                "You'll do. Meet me at the docks at dawn."
+                ~ player_reputation += 1
+                ~ amount = 15
+                -> gain_experience
+            - else:
+                "Sorry, we need someone stronger for this voyage."
+            }
+        }
+        -> notice_board
+    * [Escort caravan to inland city - 30 gold per day]
+        -> get_agility_outcome
+        {agility_outcome == "excellent":
+            "Your reflexes will serve us well on the road. You're hired!"
+            ~ player_reputation += 2
+            ~ amount = 20
+            -> gain_experience
+        - else:
+            "We need someone more agile for this job."
+        }
+        -> notice_board
+    * [Investigate missing fishermen - 100 gold reward]
+        -> get_intelligence_outcome
+        {intelligence_outcome == "excellent":
+            "A sharp mind is what we need for this mystery. Take the job."
+            ~ player_reputation += 3
+            ~ amount = 30
+            -> gain_experience
+        - else:
+            {intelligence_outcome == "good":
+                "You might be able to help. Here's what we know..."
+                ~ player_reputation += 1
+                ~ amount = 15
+                -> gain_experience
+            - else:
+                "This requires someone with more experience in investigation."
+            }
+        }
+        -> notice_board
     * [Return to tavern entrance]
         -> tavern_scene
 
@@ -218,6 +364,24 @@ VAR effective_intelligence = 0
         ~ item_name = "Health Potion"
         -> add_item
         You purchase a health potion for 5 gold.
+        -> market_encounter
+    * [Haggle with merchants]
+        -> get_charisma_outcome
+        {charisma_outcome == "excellent":
+            Your natural charm helps you get excellent deals. The merchants are impressed.
+            ~ player_reputation += 2
+            ~ amount = 10
+            -> gain_experience
+        - else:
+            {charisma_outcome == "good":
+                You manage to get a few good deals.
+                ~ player_reputation += 1
+                ~ amount = 5
+                -> gain_experience
+            - else:
+                The merchants are unimpressed with your haggling skills.
+            }
+        }
         -> market_encounter
     * [Return to crossroads]
         -> main_story
@@ -269,6 +433,24 @@ VAR effective_intelligence = 0
             The crate is too heavy for you to lift.
         }
         -> docks_encounter
+    * [Help with rigging]
+        -> get_agility_outcome
+        {agility_outcome == "excellent":
+            Your agility makes the rigging work easy. The sailors are impressed.
+            ~ player_reputation += 2
+            ~ amount = 15
+            -> gain_experience
+        - else:
+            {agility_outcome == "good":
+                You manage to help with the rigging, though it's challenging.
+                ~ player_reputation += 1
+                ~ amount = 8
+                -> gain_experience
+            - else:
+                The rigging work is too difficult for you.
+            }
+        }
+        -> docks_encounter
     * [Return to crossroads]
         -> main_story
 
@@ -290,6 +472,114 @@ VAR effective_intelligence = 0
     * [Decline]
         ~ player_reputation += 1
         "Not my problem, friend."
+        -> main_story
+
+// Training scene
+=== training_scene ===
+    The training grounds are busy with warriors practicing their skills. The sound of clashing steel and grunts of effort fill the air.
+    
+    * [Practice strength training]
+        ~ stat_name = "strength"
+        ~ amount = 1
+        -> modify_stat
+        ~ amount = 10
+        -> gain_experience
+        You spend time lifting weights and building muscle. You feel stronger!
+        -> training_scene
+    * [Practice agility training]
+        ~ stat_name = "agility"
+        ~ amount = 1
+        -> modify_stat
+        ~ amount = 10
+        -> gain_experience
+        You practice dodging and acrobatics. You feel more nimble!
+        -> training_scene
+    * [Practice combat techniques]
+        -> get_strength_outcome
+        {strength_outcome == "excellent":
+            Your strength makes you a formidable opponent in training. The other warriors are impressed.
+            ~ player_reputation += 2
+            ~ amount = 15
+            -> gain_experience
+        - else:
+            {strength_outcome == "good":
+                You hold your own in training. You learn some new techniques.
+                ~ player_reputation += 1
+                ~ amount = 10
+                -> gain_experience
+            - else:
+                Training is challenging, but you're learning.
+                ~ amount = 5
+                -> gain_experience
+            }
+        }
+        -> training_scene
+    * [Return to crossroads]
+        -> main_story
+
+// Library scene
+=== library_scene ===
+    The ancient library of Longship Bay is a vast repository of knowledge. Shelves upon shelves of books and scrolls line the walls.
+    
+    {player_background == "scholar":
+        The librarian recognizes you and greets you warmly. "Ah, a fellow scholar! We have some new acquisitions you might find interesting."
+    - else:
+        The librarian looks up from her desk and nods politely.
+    }
+    
+    * [Research local history]
+        -> get_intelligence_outcome
+        {intelligence_outcome == "excellent":
+            Your sharp mind allows you to uncover fascinating details about Longship Bay's past.
+            ~ player_reputation += 2
+            ~ amount = 15
+            -> gain_experience
+        - else:
+            {intelligence_outcome == "good":
+                You find some interesting information about the city's history.
+                ~ player_reputation += 1
+                ~ amount = 10
+                -> gain_experience
+            - else:
+                The research is challenging, but you learn a few things.
+                ~ amount = 5
+                -> gain_experience
+            }
+        }
+        -> library_scene
+    * [Study navigation charts]
+        {player_background == "sailor":
+            Your sailing experience helps you understand the charts quickly.
+            ~ player_intelligence += 1
+            ~ amount = 10
+            -> gain_experience
+        - else:
+            The charts are complex, but you manage to learn something.
+            ~ amount = 5
+            -> gain_experience
+        }
+        -> library_scene
+    * [Look for treasure maps]
+        -> get_wisdom_outcome
+        {wisdom_outcome == "excellent":
+            Your wisdom helps you spot a hidden compartment in an old book. Inside, you find a mysterious map!
+            ~ item_name = "Ancient Map"
+            -> add_item
+            ~ player_reputation += 3
+            ~ amount = 20
+            -> gain_experience
+        - else:
+            {wisdom_outcome == "good":
+                You find some interesting references to hidden locations.
+                ~ player_reputation += 1
+                ~ amount = 10
+                -> gain_experience
+            - else:
+                You search through many books but find nothing of interest.
+            }
+        }
+        -> library_scene
+    * [Return to crossroads]
         -> main_story
 
 // Status check
@@ -325,15 +615,113 @@ VAR effective_intelligence = 0
         -> describe_buffs
         -> describe_debuffs
         -> status_check
+    * [Check relationships]
+        -> relationship_check
     * [Return to story]
         -> main_story
+
+// Relationship check
+=== relationship_check ===
+    Relationship Status:
+    
+    * [Check Captain relationship]
+        ~ character = "captain"
+        -> get_relationship_status
+        Captain: {relationship_status}
+        -> relationship_check
+    * [Check Crew relationship]
+        ~ character = "crew"
+        -> get_relationship_status
+        Crew: {relationship_status}
+        -> relationship_check
+    * [Check Townsfolk relationship]
+        ~ character = "townsfolk"
+        -> get_relationship_status
+        Townsfolk: {relationship_status}
+        -> relationship_check
+    * [Return to status]
+        -> status_check
 
 // Inventory check
 === inventory_check ===
     -> list_inventory
     
+    * [Use an item]
+        -> item_use_menu
+    * [Inspect an item]
+        -> item_inspect_menu
     * [Return to story]
         -> main_story
+
+// Item use menu
+=== item_use_menu ===
+    What would you like to use?
+    
+    * [Health Potion]
+        ~ item_name = "Health Potion"
+        -> use_item
+        -> inventory_check
+    * [Strength Potion]
+        ~ item_name = "Strength Potion"
+        -> use_item
+        -> inventory_check
+    * [Agility Potion]
+        ~ item_name = "Agility Potion"
+        -> use_item
+        -> inventory_check
+    * [Intelligence Potion]
+        ~ item_name = "Intelligence Potion"
+        -> use_item
+        -> inventory_check
+    * [Charisma Potion]
+        ~ item_name = "Charisma Potion"
+        -> use_item
+        -> inventory_check
+    * [Wisdom Potion]
+        ~ item_name = "Wisdom Potion"
+        -> use_item
+        -> inventory_check
+    * [Constitution Potion]
+        ~ item_name = "Constitution Potion"
+        -> use_item
+        -> inventory_check
+    * [Cutlass]
+        ~ item_name = "Cutlass"
+        -> use_item
+        -> inventory_check
+    * [Compass]
+        ~ item_name = "Compass"
+        -> use_item
+        -> inventory_check
+    * [Return to inventory]
+        -> inventory_check
+
+// Item inspect menu
+=== item_inspect_menu ===
+    What would you like to inspect?
+    
+    * [Health Potion]
+        ~ item_name = "Health Potion"
+        -> inspect_item
+        {item_description}
+        -> item_inspect_menu
+    * [Cutlass]
+        ~ item_name = "Cutlass"
+        -> inspect_item
+        {item_description}
+        -> item_inspect_menu
+    * [Compass]
+        ~ item_name = "Compass"
+        -> inspect_item
+        {item_description}
+        -> item_inspect_menu
+    * [Ancient Map]
+        ~ item_name = "Ancient Map"
+        -> inspect_item
+        {item_description}
+        -> item_inspect_menu
+    * [Return to inventory]
+        -> inventory_check
 
 // Story end
 === story_end ===
@@ -369,7 +757,7 @@ VAR effective_intelligence = 0
     * [Start a new adventure]
         -> story_start
     * [End your story]
-        Thank you for playing the Simple Story Demo!
+        Thank you for playing the Longship Bay Adventure!
         
         This shows how to integrate character systems, stats, 
         experience, and branching narratives in Ink stories.

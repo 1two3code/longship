@@ -39,18 +39,16 @@ This guide explains how to use the Ink narrative scripting language in the Longs
 ```
 longship/
 ├── stories/           # Main narrative files
-│   ├── main.ink      # Primary story with branching paths
-│   ├── characters/   # Character-specific story content
-│   ├── locations/    # Location-based story segments
-│   └── events/       # Special event sequences
+│   └── main.ink      # Primary story with branching paths
 ├── definitions/       # Game system definitions
-│   ├── characters.ink # Character stats and properties
-│   ├── items.ink     # Item definitions and effects
-│   ├── stats.ink     # Stat system and calculations
-│   └── effects.ink   # Status effects and modifiers
+│   ├── characters_simple.ink # Character stats and properties
+│   ├── items_minimal.ink     # Item definitions and effects
+│   ├── stats_minimal.ink     # Stat system and calculations
+│   └── effects_minimal.ink   # Status effects and modifiers
 ├── scripts/          # Build and utility scripts
 ├── docs/            # Documentation and design notes
-└── examples/        # Example story implementations
+├── output/          # Compiled story files
+└── web_player/      # Web-based story player
 ```
 
 ## Core Systems
@@ -70,9 +68,16 @@ The character system manages player stats, relationships, and development.
 
 **Example Usage:**
 ```ink
-{modify_stat("strength", 2)}
-{gain_experience(25)}
-{create_character("Adventurer", "sailor")}
+~ stat_name = "strength"
+~ amount = 2
+-> modify_stat
+
+~ amount = 25
+-> gain_experience
+
+~ player_name = "Adventurer"
+~ player_background = "sailor"
+-> create_character
 ```
 
 ### 2. Item System
@@ -94,9 +99,14 @@ The item system handles equipment, consumables, and interactive objects.
 
 **Example Usage:**
 ```ink
-{add_item("Cutlass")}
-{use_item("Healing Potion")}
-{has_item("Compass")}
+~ item_name = "Cutlass"
+-> add_item
+
+~ item_name = "Health Potion"
+-> use_item
+
+~ item_name = "Compass"
+-> check_item
 ```
 
 ### 3. Stats System
@@ -109,12 +119,18 @@ The stats system provides stat-based story outcomes and skill checks.
 
 **Example Usage:**
 ```ink
-{make_skill_check("strength", 12):
+~ stat_name = "strength"
+~ difficulty = 12
+-> make_skill_check
+
+{strength_check_result:
     You easily lift the heavy crate.
-    {gain_experience(15)}
+    ~ amount = 15
+    -> gain_experience
 - else:
     You struggle with the heavy crate.
-    {gain_experience(5)}
+    ~ amount = 5
+    -> gain_experience
 }
 ```
 
@@ -134,8 +150,15 @@ The effects system manages temporary stat modifications and status effects.
 
 **Example Usage:**
 ```ink
-{apply_effect("Well Rested", 20, "constitution:2,strength:1", "You feel well-rested and energized.")}
-{apply_environmental_effect("storm")}
+~ effect_name = "Well Rested"
+~ effect_type = "buff"
+~ duration = 20
+-> apply_effect
+
+~ effect_name = "storm"
+~ effect_type = "environmental"
+~ duration = 10
+-> apply_effect
 ```
 
 ## Writing Stories
@@ -193,10 +216,12 @@ VAR story_progress = 0
     What is your background?
     
     * [Sailor]
-        {create_character(player_name, "sailor")}
+        ~ player_background = "sailor"
+        -> create_character
         You have experience with ships and the sea.
     * [Merchant]
-        {create_character(player_name, "merchant")}
+        ~ player_background = "merchant"
+        -> create_character
         You are skilled in trade and negotiation.
 ```
 
@@ -206,12 +231,18 @@ VAR story_progress = 0
     What would you like to practice?
     
     * [Strength training]
-        {modify_stat("strength", 1)}
-        {gain_experience(10)}
+        ~ stat_name = "strength"
+        ~ amount = 1
+        -> modify_stat
+        ~ amount = 10
+        -> gain_experience
         You feel stronger.
     * [Social skills]
-        {modify_stat("charisma", 1)}
-        {gain_experience(10)}
+        ~ stat_name = "charisma"
+        ~ amount = 1
+        -> modify_stat
+        ~ amount = 10
+        -> gain_experience
         You feel more confident.
 ```
 
@@ -219,9 +250,17 @@ VAR story_progress = 0
 
 ### Creating Items
 ```ink
-{create_weapon("Cutlass", 8, 100, "strength:8")}
-{create_armor("Leather Jerkin", 3, 2, "constitution:8")}
-{create_consumable("Healing Potion", "constitution:5", 0)}
+~ item_name = "Cutlass"
+~ amount = 8
+-> create_weapon
+
+~ item_name = "Leather Jerkin"
+~ amount = 3
+-> create_armor
+
+~ item_name = "Health Potion"
+~ amount = 5
+-> create_consumable
 ```
 
 ### Item Interactions
@@ -230,7 +269,8 @@ VAR story_progress = 0
     You see a mysterious item.
     
     * [Pick it up]
-        {add_item("Mysterious Artifact")}
+        ~ item_name = "Mysterious Artifact"
+        -> add_item
         You carefully pick up the artifact.
     * [Leave it]
         You decide to leave the artifact where it is.
@@ -243,25 +283,33 @@ VAR story_progress = 0
 === CHALLENGE_SCENE ===
     You need to climb a difficult cliff.
     
-    {make_skill_check("agility", 12):
+    ~ stat_name = "agility"
+    ~ difficulty = 12
+    -> make_skill_check
+    
+    {agility_check_result:
         Your agility allows you to climb easily.
-        {gain_experience(20)}
+        ~ amount = 20
+        -> gain_experience
     - else:
         You struggle with the climb.
-        {gain_experience(10)}
+        ~ amount = 10
+        -> gain_experience
     }
 ```
 
 ### Stat-Based Outcomes
 ```ink
 === STRENGTH_CHALLENGE ===
-    {get_strength_outcome() == "exceptional":
+    -> get_strength_outcome
+    
+    {strength_outcome == "exceptional":
         Your exceptional strength makes this trivial.
-        {player_reputation += 3}
+        ~ player_reputation += 3
     }
-    {get_strength_outcome() == "good":
+    {strength_outcome == "good":
         Your good strength serves you well.
-        {player_reputation += 1}
+        ~ player_reputation += 1
     }
 ```
 
@@ -269,21 +317,33 @@ VAR story_progress = 0
 
 ### Applying Effects
 ```ink
-{apply_effect("Confident", 15, "charisma:2,wisdom:1", "You feel confident and self-assured.")}
-{apply_environmental_effect("storm")}
-{apply_combat_effect("wound", 3)}
+~ effect_name = "Confident"
+~ effect_type = "buff"
+~ duration = 15
+-> apply_effect
+
+~ effect_name = "storm"
+~ effect_type = "environmental"
+~ duration = 10
+-> apply_effect
+
+~ effect_name = "wound"
+~ effect_type = "combat"
+~ duration = 3
+-> apply_effect
 ```
 
 ### Effect-Based Story
 ```ink
 === EFFECT_STORY ===
-    {active_effects ? "Confident":
+    {player_buffs ? "Confident":
         Your confidence makes you more persuasive.
-        {player_reputation += 1}
+        ~ player_reputation += 1
     }
-    {active_effects ? "Tired":
+    {player_debuffs ? "Tired":
         Your tiredness makes everything more difficult.
-        {gain_experience(2)}
+        ~ amount = 2
+        -> gain_experience
     }
 ```
 
