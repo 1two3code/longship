@@ -189,6 +189,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/inkjs@2.3.2/dist/ink.js"></script>
+  <script src="external-functions.js"></script>
   <script>
     let story = null;
     let currentStoryFile = null;
@@ -221,6 +222,10 @@
             console.log('Available globals:', Object.keys(window));
             throw new Error('Ink runtime not available');
           }
+
+          // Bind external functions
+          bindExternalFunctions();
+
           currentStoryFile = file.name;
 
           updateStatus(`Story loaded: ${file.name}`, 'success');
@@ -334,6 +339,23 @@
         }
       } else {
         updateStatus('No save data found', 'error');
+      }
+    }
+
+    // Bind external functions to the story
+    function bindExternalFunctions() {
+      if (!story || !window.inkExternalFunctions) return;
+
+      console.log('Binding external functions...');
+
+      // Bind each external function
+      for (const [functionName, func] of Object.entries(window.inkExternalFunctions)) {
+        try {
+          story.BindExternalFunction(functionName, func);
+          console.log(`Bound external function: ${functionName}`);
+        } catch (error) {
+          console.warn(`Failed to bind ${functionName}:`, error);
+        }
       }
     }
 
