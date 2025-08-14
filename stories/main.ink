@@ -24,6 +24,9 @@ VAR relationship_captain = 0
 VAR relationship_crew = 0
 VAR relationship_townsfolk = 0
 
+// Define all possible items
+LIST Items = none, health_potion, strength_potion, agility_potion, intelligence_potion, charisma_potion, wisdom_potion, constitution_potion, cutlass, leather_jerkin, compass, ancient_map, gold_coins
+
 // Buffs and debuffs
 VAR player_buffs = ()
 VAR player_debuffs = ()
@@ -32,7 +35,7 @@ VAR player_debuffs = ()
 VAR player_choice = ""
 VAR story_phase = 0
 VAR player_reputation = 0
-VAR player_inventory = ()
+VAR player_inventory = (none)
 
 // Variables for definition file calls
 VAR item_name = ""
@@ -361,7 +364,7 @@ VAR combat_duration = 0
         You ask around for employment opportunities.
         -> market_encounter
     * [Buy a potion]
-        ~ item_name = "Health Potion"
+        ~ item_name = health_potion
         -> add_item
         You purchase a health potion for 5 gold.
         -> market_encounter
@@ -563,7 +566,7 @@ VAR combat_duration = 0
         -> get_wisdom_outcome
         {wisdom_outcome == "excellent":
             Your wisdom helps you spot a hidden compartment in an old book. Inside, you find a mysterious map!
-            ~ item_name = "Ancient Map"
+            ~ item_name = ancient_map
             -> add_item
             ~ player_reputation += 3
             ~ amount = 20
@@ -658,39 +661,39 @@ VAR combat_duration = 0
     What would you like to use?
     
     * [Health Potion]
-        ~ item_name = "Health Potion"
+        ~ item_name = health_potion
         -> use_item
         -> inventory_check
     * [Strength Potion]
-        ~ item_name = "Strength Potion"
+        ~ item_name = strength_potion
         -> use_item
         -> inventory_check
     * [Agility Potion]
-        ~ item_name = "Agility Potion"
+        ~ item_name = agility_potion
         -> use_item
         -> inventory_check
     * [Intelligence Potion]
-        ~ item_name = "Intelligence Potion"
+        ~ item_name = intelligence_potion
         -> use_item
         -> inventory_check
     * [Charisma Potion]
-        ~ item_name = "Charisma Potion"
+        ~ item_name = charisma_potion
         -> use_item
         -> inventory_check
     * [Wisdom Potion]
-        ~ item_name = "Wisdom Potion"
+        ~ item_name = wisdom_potion
         -> use_item
         -> inventory_check
     * [Constitution Potion]
-        ~ item_name = "Constitution Potion"
+        ~ item_name = constitution_potion
         -> use_item
         -> inventory_check
     * [Cutlass]
-        ~ item_name = "Cutlass"
+        ~ item_name = cutlass
         -> use_item
         -> inventory_check
     * [Compass]
-        ~ item_name = "Compass"
+        ~ item_name = compass
         -> use_item
         -> inventory_check
     * [Return to inventory]
@@ -701,22 +704,22 @@ VAR combat_duration = 0
     What would you like to inspect?
     
     * [Health Potion]
-        ~ item_name = "Health Potion"
+        ~ item_name = health_potion
         -> inspect_item
         {item_description}
         -> item_inspect_menu
     * [Cutlass]
-        ~ item_name = "Cutlass"
+        ~ item_name = cutlass
         -> inspect_item
         {item_description}
         -> item_inspect_menu
     * [Compass]
-        ~ item_name = "Compass"
+        ~ item_name = compass
         -> inspect_item
         {item_description}
         -> item_inspect_menu
     * [Ancient Map]
-        ~ item_name = "Ancient Map"
+        ~ item_name = ancient_map
         -> inspect_item
         {item_description}
         -> item_inspect_menu
