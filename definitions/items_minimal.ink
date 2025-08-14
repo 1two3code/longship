@@ -45,7 +45,7 @@ VAR item_type_document = "document"
 === use_item ===
     // Use an item from inventory
     {player_inventory ? item_name:
-        {item_name == health_potion:
+        {item_name == Items.health_potion:
             ~ player_constitution += 5
             {player_constitution > 20:
                 ~ player_constitution = 20
@@ -53,7 +53,7 @@ VAR item_type_document = "document"
             ~ player_inventory -= item_name
             You drink the health potion and feel rejuvenated.
         - else:
-            {item_name == strength_potion:
+            {item_name == Items.strength_potion:
                 ~ player_strength += 3
                 {player_strength > 20:
                     ~ player_strength = 20
@@ -61,7 +61,7 @@ VAR item_type_document = "document"
                 ~ player_inventory -= item_name
                 You drink the strength potion and feel stronger.
             - else:
-                {item_name == agility_potion:
+                {item_name == Items.agility_potion:
                     ~ player_agility += 3
                     {player_agility > 20:
                         ~ player_agility = 20
@@ -69,7 +69,7 @@ VAR item_type_document = "document"
                     ~ player_inventory -= item_name
                     You drink the agility potion and feel more nimble.
                 - else:
-                    {item_name == intelligence_potion:
+                    {item_name == Items.intelligence_potion:
                         ~ player_intelligence += 3
                         {player_intelligence > 20:
                             ~ player_intelligence = 20
@@ -77,7 +77,7 @@ VAR item_type_document = "document"
                         ~ player_inventory -= item_name
                         You drink the intelligence potion and feel sharper.
                     - else:
-                        {item_name == charisma_potion:
+                        {item_name == Items.charisma_potion:
                             ~ player_charisma += 3
                             {player_charisma > 20:
                                 ~ player_charisma = 20
@@ -85,7 +85,7 @@ VAR item_type_document = "document"
                             ~ player_inventory -= item_name
                             You drink the charisma potion and feel more charming.
                         - else:
-                            {item_name == wisdom_potion:
+                            {item_name == Items.wisdom_potion:
                                 ~ player_wisdom += 3
                                 {player_wisdom > 20:
                                     ~ player_wisdom = 20
@@ -93,7 +93,7 @@ VAR item_type_document = "document"
                                 ~ player_inventory -= item_name
                                 You drink the wisdom potion and feel wiser.
                             - else:
-                                {item_name == constitution_potion:
+                                {item_name == Items.constitution_potion:
                                     ~ player_constitution += 3
                                     {player_constitution > 20:
                                         ~ player_constitution = 20
@@ -101,19 +101,19 @@ VAR item_type_document = "document"
                                     ~ player_inventory -= item_name
                                     You drink the constitution potion and feel more resilient.
                                 - else:
-                                    {item_name == cutlass:
+                                    {item_name == Items.cutlass:
                                         You draw your cutlass. It gleams in the light.
                                     - else:
-                                        {item_name == leather_jerkin:
+                                        {item_name == Items.leather_jerkin:
                                             You adjust your leather jerkin. It provides good protection.
                                         - else:
-                                            {item_name == compass:
+                                            {item_name == Items.compass:
                                                 You check your compass. It points north.
                                             - else:
-                                                {item_name == ancient_map:
+                                                {item_name == Items.ancient_map:
                                                     You study the ancient map. It shows hidden locations.
                                                 - else:
-                                                    {item_name == gold_coins:
+                                                    {item_name == Items.gold_coins:
                                                         You count your gold coins. They jingle pleasantly.
                                                     - else:
                                                         You use {item_name}.
@@ -137,40 +137,40 @@ VAR item_type_document = "document"
 
 === inspect_item ===
     // Get detailed information about an item
-    {item_name == health_potion:
+    {item_name == Items.health_potion:
         ~ item_description = "A red potion that restores health and vitality. Restores 5 constitution points."
     - else:
-        {item_name == strength_potion:
+        {item_name == Items.strength_potion:
             ~ item_description = "A blue potion that temporarily increases strength. +3 strength for one use."
         - else:
-            {item_name == agility_potion:
+            {item_name == Items.agility_potion:
                 ~ item_description = "A green potion that enhances agility and reflexes. +3 agility for one use."
             - else:
-                {item_name == intelligence_potion:
+                {item_name == Items.intelligence_potion:
                     ~ item_description = "A purple potion that sharpens the mind. +3 intelligence for one use."
                 - else:
-                    {item_name == charisma_potion:
+                    {item_name == Items.charisma_potion:
                         ~ item_description = "A golden potion that enhances charm and persuasion. +3 charisma for one use."
                     - else:
-                        {item_name == wisdom_potion:
+                        {item_name == Items.wisdom_potion:
                             ~ item_description = "A silver potion that increases wisdom and insight. +3 wisdom for one use."
                         - else:
-                            {item_name == constitution_potion:
+                            {item_name == Items.constitution_potion:
                                 ~ item_description = "A brown potion that improves endurance and health. +3 constitution for one use."
                             - else:
-                                {item_name == cutlass:
+                                {item_name == Items.cutlass:
                                     ~ item_description = "A well-crafted naval sword. Damage: 8, Durability: 100, Requires: Strength 8"
                                 - else:
-                                    {item_name == leather_jerkin:
+                                    {item_name == Items.leather_jerkin:
                                         ~ item_description = "Light leather armor offering decent protection. Protection: 3, Weight: 2, Requires: Constitution 8"
                                     - else:
-                                        {item_name == compass:
+                                        {item_name == Items.compass:
                                             ~ item_description = "A reliable navigation tool. Helps with direction finding and navigation checks."
                                         - else:
-                                            {item_name == ancient_map:
+                                            {item_name == Items.ancient_map:
                                                 ~ item_description = "An old map showing hidden locations and secret passages. May reveal special areas."
                                             - else:
-                                                {item_name == gold_coins:
+                                                {item_name == Items.gold_coins:
                                                     ~ item_description = "Valuable currency. Can be used for trading and purchasing items."
                                                 - else:
                                                     ~ item_description = "A mysterious item of unknown properties."

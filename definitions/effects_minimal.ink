@@ -171,35 +171,35 @@ VAR effect_type_combat = "combat"
 
 === apply_well_rested ===
     // Apply well rested effect
-    ~ effect_name = "Well Rested"
+    ~ effect_name = Buffs.well_rested
     ~ effect_type = "buff"
     ~ duration = 20
     -> apply_effect
 
 === apply_tired ===
     // Apply tired effect
-    ~ effect_name = "Tired"
+    ~ effect_name = Debuffs.tired
     ~ effect_type = "debuff"
     ~ duration = 15
     -> apply_effect
 
 === apply_confident ===
     // Apply confident effect
-    ~ effect_name = "Confident"
+    ~ effect_name = Buffs.confident
     ~ effect_type = "buff"
     ~ duration = 25
     -> apply_effect
 
 === apply_wounded ===
     // Apply wounded effect
-    ~ effect_name = "Wounded"
+    ~ effect_name = Debuffs.wounded
     ~ effect_type = "debuff"
     ~ duration = 30
     -> apply_effect
 
 === apply_sick ===
     // Apply sick effect
-    ~ effect_name = "Sick"
+    ~ effect_name = Debuffs.sick
     ~ effect_type = "debuff"
     ~ duration = 40
     -> apply_effect
@@ -270,31 +270,31 @@ VAR effect_type_combat = "combat"
 
 === get_effect_description ===
     // Get description of an effect
-    {effect_name == "Well Rested":
+    {effect_name == Buffs.well_rested:
         ~ effect_description = "You feel well-rested and energized. +1 to all stats."
     - else:
-        {effect_name == "Tired":
+        {effect_name == Debuffs.tired:
             ~ effect_description = "You feel tired and sluggish. -2 to physical stats."
         - else:
-            {effect_name == "Confident":
+            {effect_name == Buffs.confident:
                 ~ effect_description = "You feel confident and self-assured. +1 to all stats."
             - else:
-                {effect_name == "Wounded":
+                {effect_name == Debuffs.wounded:
                     ~ effect_description = "You are wounded and in pain. -3 to physical stats."
                 - else:
-                    {effect_name == "Sick":
+                    {effect_name == Debuffs.sick:
                         ~ effect_description = "You are sick and weak. -2 to all stats."
                     - else:
-                        {effect_name == "storm":
+                        {effect_name == Debuffs.storm_effect:
                             ~ effect_description = "A fierce storm rages around you. Navigation and sailing are more difficult."
                         - else:
-                            {effect_name == "calm":
+                            {effect_name == Buffs.calm_weather:
                                 ~ effect_description = "The weather is calm and peaceful. Sailing is easier."
                             - else:
-                                {effect_name == "Adrenaline":
+                                {effect_name == Buffs.combat_adrenaline:
                                     ~ effect_description = "Combat adrenaline courses through you. +2 to physical stats."
                                 - else:
-                                    {effect_name == "Combat Fatigue":
+                                    {effect_name == Debuffs.combat_fatigue:
                                         ~ effect_description = "You are exhausted from combat. -2 to all stats."
                                     - else:
                                         ~ effect_description = "A mysterious effect."

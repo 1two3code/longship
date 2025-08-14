@@ -7,24 +7,24 @@
     ~ effective_strength_result = player_strength
     
     // Apply buffs
-    {player_buffs ? "Strength Potion":
+    {player_buffs ? Buffs.strength_potion:
         ~ effective_strength_result += 3
     }
-    {player_buffs ? "Well Rested":
+    {player_buffs ? Buffs.well_rested:
         ~ effective_strength_result += 1
     }
-    {player_buffs ? "Confident":
+    {player_buffs ? Buffs.confident:
         ~ effective_strength_result += 1
     }
     
     // Apply debuffs
-    {player_debuffs ? "Tired":
+    {player_debuffs ? Debuffs.tired:
         ~ effective_strength_result -= 2
     }
-    {player_debuffs ? "Wounded":
+    {player_debuffs ? Debuffs.wounded:
         ~ effective_strength_result -= 3
     }
-    {player_debuffs ? "Sick":
+    {player_debuffs ? Debuffs.sick:
         ~ effective_strength_result -= 2
     }
     
@@ -40,24 +40,24 @@
     ~ effective_agility_result = player_agility
     
     // Apply buffs
-    {player_buffs ? "Agility Potion":
+    {player_buffs ? Buffs.agility_potion:
         ~ effective_agility_result += 3
     }
-    {player_buffs ? "Well Rested":
+    {player_buffs ? Buffs.well_rested:
         ~ effective_agility_result += 1
     }
-    {player_buffs ? "Confident":
+    {player_buffs ? Buffs.confident:
         ~ effective_agility_result += 1
     }
     
     // Apply debuffs
-    {player_debuffs ? "Tired":
+    {player_debuffs ? Debuffs.tired:
         ~ effective_agility_result -= 2
     }
-    {player_debuffs ? "Wounded":
+    {player_debuffs ? Debuffs.wounded:
         ~ effective_agility_result -= 3
     }
-    {player_debuffs ? "Sick":
+    {player_debuffs ? Debuffs.sick:
         ~ effective_agility_result -= 2
     }
     
@@ -73,24 +73,24 @@
     ~ effective_intelligence_result = player_intelligence
     
     // Apply buffs
-    {player_buffs ? "Intelligence Potion":
+    {player_buffs ? Buffs.intelligence_potion:
         ~ effective_intelligence_result += 3
     }
-    {player_buffs ? "Well Rested":
+    {player_buffs ? Buffs.well_rested:
         ~ effective_intelligence_result += 1
     }
-    {player_buffs ? "Confident":
+    {player_buffs ? Buffs.confident:
         ~ effective_intelligence_result += 1
     }
     
     // Apply debuffs
-    {player_debuffs ? "Tired":
+    {player_debuffs ? Debuffs.tired:
         ~ effective_intelligence_result -= 2
     }
-    {player_debuffs ? "Wounded":
+    {player_debuffs ? Debuffs.wounded:
         ~ effective_intelligence_result -= 1
     }
-    {player_debuffs ? "Sick":
+    {player_debuffs ? Debuffs.sick:
         ~ effective_intelligence_result -= 2
     }
     
