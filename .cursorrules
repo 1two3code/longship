@@ -1,0 +1,39 @@
+# Cursor Rules for Longship Project
+
+## Project Context
+- This is a **narrative development workspace** for interactive storytelling
+- Primary focus is writing Ink stories and defining game entities
+- The test bed app is a development tool, not the final game
+- Always prioritize narrative content creation over technical implementation
+
+## Development Guidelines
+- **Narrative-first approach**: When suggesting changes, consider impact on story writing workflow
+- **Entity-driven design**: JSON entities should support narrative needs
+- **Test bed simplicity**: Keep the app focused on story testing and validation
+- **Ink integration**: Ensure all features work well with Ink story execution
+
+## Code Standards
+- Use clear, descriptive variable names related to narrative concepts
+- Comment complex story logic and entity interactions
+- Keep UI components simple and focused on story display
+- Implement proper error handling for missing entities/assets
+
+## File Organization
+- `.ink` files go in `src/ink/`
+- Entity JSON files go in `src/entities/`
+- Assets (images, audio) go in `src/assets/`
+- Test bed code stays in `src/app/`
+
+## AI Assistant Behavior
+- Always consider the narrative development workflow when making suggestions
+- Prioritize features that help with story writing and testing
+- Suggest improvements that enhance the quality assurance process
+- Keep technical complexity minimal unless it directly serves narrative needs
+- Reference PROJECT_CONTEXT.md, ARCHITECTURE.md, and DEVELOPMENT_FOCUS.md when making decisions
+
+## Common Patterns
+- Use external functions in Ink to access entity data
+- Display entity assets when story context changes
+- Implement state management for story progress
+- Support random encounters and chance-based events
+- Provide entity browser for content management
