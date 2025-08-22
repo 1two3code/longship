@@ -222,6 +222,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/inkjs@2.3.2/dist/ink.js"></script>
   <script src="external-functions.js"></script>
+  <script src="longship-functions.js"></script>
   <script>
     let story = null;
     let currentStoryFile = null;
@@ -376,7 +377,7 @@
 
     // Bind external functions to the story
     function bindExternalFunctions() {
-      if (!story || !window.inkExternalFunctions) return;
+      if (!story) return;
 
       console.log('Binding external functions...');
 
@@ -384,6 +385,15 @@
       for (const [functionName, func] of Object.entries(window.inkExternalFunctions)) {
         try {
           story.BindExternalFunction(functionName, func);
+          console.log(`Bound external function: ${functionName}`);
+        } catch (error) {
+          console.warn(`Failed to bind ${functionName}:`, error);
+        }
+      }
+
+      for (const [functionName, func] of Object.entries(window.longshipFunctions)) {
+        try {
+          story.BindExternalFunction(functionName, func, true);
           console.log(`Bound external function: ${functionName}`);
         } catch (error) {
           console.warn(`Failed to bind ${functionName}:`, error);
