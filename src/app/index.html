@@ -9,9 +9,29 @@
 
   <script src="https://cdn.jsdelivr.net/npm/inkjs@2.3.2/dist/ink.js"></script>
   <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-  <script src="functions/external-functions.js"></script>
-  <script src="functions/longship-functions.js"></script>
-  <script src="app.js"></script>
+  <script src="data-loader.js"></script>
+  <script>
+    // Wait for data to load before loading function files
+    window.dataLoadedPromise.then(() => {
+      console.log(window.data)
+      // Load function files after data is ready
+      const functionScripts = [
+        'functions/external-functions.js',
+        'functions/longship-functions.js'
+      ];
+
+      functionScripts.forEach(src => {
+        const script = document.createElement('script');
+        script.src = src;
+        document.head.appendChild(script);
+      });
+
+      // Load app.js last
+      const appScript = document.createElement('script');
+      appScript.src = 'app.js';
+      document.head.appendChild(appScript);
+    });
+  </script>
 </head>
 
 <body>

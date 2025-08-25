@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sword",
+    "name": "Iron Sword",
+    "type": "weapon",
+    "damage": 10,
+    "description": "A sturdy iron sword, well-balanced and sharp."
+  },
+  {
+    "id": "axe",
+    "name": "Battle Axe",
+    "type": "weapon",
+    "damage": 15,
+    "description": "A heavy battle axe, capable of cleaving through armor."
+  },
+  {
+    "id": "bow",
+    "name": "Longbow",
+    "type": "weapon",
+    "damage": 8,
+    "description": "A well-crafted longbow, perfect for hunting and combat."
+  }
+]
