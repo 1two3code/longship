@@ -229,13 +229,15 @@ To get started:
       if (!this.story) return;
 
       // Bind all functions from window.longshipFunctions
-      if (window.longshipFunctions) {
-        Object.keys(window.longshipFunctions).forEach((functionName) => {
-          this.story.BindExternalFunction(
-            functionName,
-            window.longshipFunctions[functionName],
-            true
-          );
+      if (window.externalFunctions) {
+        Object.keys(window.externalFunctions).forEach((key) => {
+          Object.keys(window.externalFunctions[key]).forEach((functionName) => {
+            this.story.BindExternalFunction(
+              functionName,
+              window.externalFunctions[key][functionName],
+              true
+            );
+          });
         });
       }
     },

@@ -20,7 +20,7 @@ function x_get_weapon_damage(weapon_id) {
   return weapon ? weapon.damage : 0;
 }
 
-window.longshipFunctions = {
+window.externalFunctions.longship = {
   x_get_heir_name,
   x_select_heir,
   x_get_weapon_name,
