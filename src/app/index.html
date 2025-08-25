@@ -6,6 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Longship - Ink Story Player</title>
   <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/inkjs@2.3.2/dist/ink.js"></script>
+  <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <script src="functions/external-functions.js"></script>
+  <script src="functions/longship-functions.js"></script>
+  <script src="app.js"></script>
 </head>
 
 <body>
@@ -21,11 +27,6 @@
           📁 Load Story File (.json)
         </label>
         <input type="file" id="story-file" accept=".json" @change="loadStoryFile($event)">
-      </div>
-
-      <div class="quick-load">
-        <p>Quick load from output directory:</p>
-        <div id="quick-load-buttons"></div>
       </div>
 
       <div class="status" :class="statusClass" x-text="statusMessage"></div>
@@ -58,11 +59,6 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/inkjs@2.3.2/dist/ink.js"></script>
-  <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-  <script src="functions/external-functions.js"></script>
-  <script src="functions/longship-functions.js"></script>
-  <script src="app.js"></script>
 
 </body>
 

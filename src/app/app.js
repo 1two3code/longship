@@ -18,7 +18,7 @@ To get started:
 
     // Initialize the app
     init() {
-      this.setupQuickLoadButtons();
+      console.log("Story app initialized");
     },
 
     // Load story from file
