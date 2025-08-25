@@ -1,250 +1,243 @@
-let story = null;
-let currentStoryFile = null;
+// Alpine.js Story App
+function storyApp() {
+  return {
+    // Reactive state
+    story: null,
+    currentStoryFile: null,
+    storyText: `Welcome to Longship! This is an interactive narrative player for Ink stories.
 
-// File input handler
-document.getElementById("story-file").addEventListener("change", function (e) {
-  const file = e.target.files[0];
-  if (file) {
-    loadStoryFile(file);
-  }
-});
+To get started:
+1. Compile your Ink story using inklecate
+2. Load the resulting .json file above
+3. Begin your adventure!`,
+    choices: [],
+    statusMessage: "Load a compiled Ink story file to begin your adventure!",
+    statusClass: "",
+    showVariablesPanel: false,
+    storyVariables: {},
 
-// Load story from file
-function loadStoryFile(file) {
-  console.log("Loading file:", file.name);
-  const reader = new FileReader();
-  reader.onload = function (e) {
-    try {
-      const storyContent = JSON.parse(e.target.result);
-      console.log("Story content loaded:", storyContent);
+    // Initialize the app
+    init() {
+      this.setupQuickLoadButtons();
+    },
 
-      // Try different ways to create the story
-      if (typeof Story !== "undefined") {
-        console.log("Using Story");
-        story = new Story(storyContent);
-      } else if (typeof inkjs !== "undefined" && inkjs.Story) {
-        console.log("Using inkjs.Story");
-        story = new inkjs.Story(storyContent);
-      } else {
-        console.log("Available globals:", Object.keys(window));
-        throw new Error("Ink runtime not available");
+    // Load story from file
+    loadStoryFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      console.log("Loading file:", file.name);
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        try {
+          const storyContent = JSON.parse(e.target.result);
+          console.log("Story content loaded:", storyContent);
+
+          // Try different ways to create the story
+          if (typeof Story !== "undefined") {
+            console.log("Using Story");
+            this.story = new Story(storyContent);
+          } else if (typeof inkjs !== "undefined" && inkjs.Story) {
+            console.log("Using inkjs.Story");
+            this.story = new inkjs.Story(storyContent);
+          } else {
+            console.log("Available globals:", Object.keys(window));
+            throw new Error("Ink runtime not available");
+          }
+
+          // Bind external functions
+          this.bindExternalFunctions();
+
+          this.currentStoryFile = file.name;
+          this.updateStatus(`Story loaded: ${file.name}`, "success");
+          this.startStory();
+        } catch (error) {
+          this.updateStatus(`Error loading story: ${error.message}`, "error");
+          console.error("Story loading error:", error);
+        }
+      };
+
+      reader.readAsText(file);
+    },
+
+    // Start the story
+    startStory() {
+      if (!this.story) return;
+
+      this.story.ResetState();
+      this.continueStory();
+    },
+
+    // Continue the story
+    continueStory() {
+      if (!this.story) return;
+
+      // Get the next line of text
+      let text = "";
+      while (this.story.canContinue) {
+        text += this.story.Continue() + "\n";
       }
 
-      // Bind external functions
-      bindExternalFunctions();
+      // Update reactive state
+      this.storyText = text;
+      this.displayChoices();
+      this.updateStoryVariables();
+    },
 
-      currentStoryFile = file.name;
+    // Display story choices
+    displayChoices() {
+      if (!this.story) return;
 
-      updateStatus(`Story loaded: ${file.name}`, "success");
-      startStory();
-    } catch (error) {
-      updateStatus(`Error loading story: ${error.message}`, "error");
-      console.error("Story loading error:", error);
-    }
-  };
-  reader.readAsText(file);
-}
+      if (this.story.currentChoices.length === 0) {
+        if (this.story.canContinue) {
+          this.continueStory();
+        } else {
+          this.choices = [];
+          this.updateStatus("Story complete!", "success");
+        }
+        return;
+      }
 
-// Start the story
-function startStory() {
-  if (!story) return;
+      this.choices = this.story.currentChoices.map((choice) => ({
+        text: choice.text,
+        index: choice.index,
+      }));
+    },
 
-  story.ResetState();
-  continueStory();
-}
+    // Make a choice
+    makeChoice(choiceIndex) {
+      if (!this.story) return;
 
-// Continue the story
-function continueStory() {
-  if (!story) return;
+      this.story.ChooseChoiceIndex(choiceIndex);
+      this.continueStory();
+    },
 
-  // Get the next line of text
-  let text = "";
-  while (story.canContinue) {
-    text += story.Continue() + "\n";
-  }
+    // Update status message
+    updateStatus(message, type = "") {
+      this.statusMessage = message;
+      this.statusClass = type;
+    },
 
-  // Display the text
-  document.getElementById("story-text").innerHTML = text.replace(/\n/g, "<br>");
+    // Update story variables for display
+    updateStoryVariables() {
+      if (!this.story) return;
 
-  // Display choices
-  displayChoices();
-}
+      this.storyVariables = {};
+      const variables = this.story.variablesState;
 
-// Display story choices
-function displayChoices() {
-  const choicesContainer = document.getElementById("choices");
-  choicesContainer.innerHTML = "";
+      for (let key in variables) {
+        if (variables.hasOwnProperty(key)) {
+          this.storyVariables[key] = variables[key];
+        }
+      }
+    },
 
-  if (story.currentChoices.length === 0) {
-    if (story.canContinue) {
-      continueStory();
-    } else {
-      choicesContainer.innerHTML = '<div class="status">Story complete!</div>';
-    }
-    return;
-  }
+    // Toggle variables panel
+    showVariables() {
+      this.showVariablesPanel = !this.showVariablesPanel;
+      if (this.showVariablesPanel) {
+        this.updateStoryVariables();
+      }
+    },
 
-  story.currentChoices.forEach((choice, index) => {
-    const button = document.createElement("button");
-    button.className = "choice-btn";
-    button.textContent = choice.text;
-    button.onclick = () => makeChoice(index);
-    choicesContainer.appendChild(button);
-  });
-}
+    // Restart story
+    restartStory() {
+      if (!this.story) return;
 
-// Make a choice
-function makeChoice(choiceIndex) {
-  story.ChooseChoiceIndex(choiceIndex);
-  continueStory();
-}
+      this.story.ResetState();
+      this.continueStory();
+      this.updateStatus("Story restarted", "success");
+    },
 
-// Restart story
-function restartStory() {
-  if (story) {
-    startStory();
-  }
-}
+    // Save game state
+    saveGame() {
+      if (!this.story) {
+        this.updateStatus("No story loaded to save", "error");
+        return;
+      }
 
-// Show variables
-function showVariables() {
-  if (!story) return;
+      try {
+        const saveData = {
+          storyState: this.story.state.ToJson(),
+          variables: this.story.variablesState,
+          currentChoices: this.story.currentChoices,
+          timestamp: new Date().toISOString(),
+        };
 
-  const variables = story.variablesState;
-  let varText = "Current Variables:\n";
+        const saveString = JSON.stringify(saveData, null, 2);
+        const blob = new Blob([saveString], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
 
-  for (let key in variables) {
-    if (variables.hasOwnProperty(key)) {
-      varText += `${key}: ${variables[key]}\n`;
-    }
-  }
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `longship-save-${new Date()
+          .toISOString()
+          .slice(0, 19)
+          .replace(/:/g, "-")}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
 
-  alert(varText);
-}
+        this.updateStatus("Game saved successfully", "success");
+      } catch (error) {
+        this.updateStatus(`Error saving game: ${error.message}`, "error");
+        console.error("Save error:", error);
+      }
+    },
 
-// Save game
-function saveGame() {
-  if (!story) return;
+    // Load game state
+    loadGame() {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".json";
 
-  const saveData = story.state.ToJson();
-  localStorage.setItem("longship-save", saveData);
-  updateStatus("Game saved!", "success");
-}
+      input.onchange = (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
 
-// Load game
-function loadGame() {
-  if (!story) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const saveData = JSON.parse(e.target.result);
 
-  const saveData = localStorage.getItem("longship-save");
-  if (saveData) {
-    try {
-      story.state.LoadJson(saveData);
-      continueStory();
-      updateStatus("Game loaded!", "success");
-    } catch (error) {
-      updateStatus("Error loading save: " + error.message, "error");
-    }
-  } else {
-    updateStatus("No save data found", "error");
-  }
-}
+            if (!this.story) {
+              this.updateStatus("Please load a story file first", "error");
+              return;
+            }
 
-// Bind external functions to the story
-function bindExternalFunctions() {
-  if (!story) return;
+            // Load the saved state
+            this.story.state.LoadJson(saveData.storyState);
 
-  console.log("Binding external functions...");
+            // Update the display
+            this.continueStory();
+            this.updateStatus("Game loaded successfully", "success");
+          } catch (error) {
+            this.updateStatus(`Error loading save: ${error.message}`, "error");
+            console.error("Load error:", error);
+          }
+        };
+        reader.readAsText(file);
+      };
 
-  // Bind each external function
-  for (const [functionName, func] of Object.entries(window.longshipFunctions)) {
-    try {
-      story.BindExternalFunction(functionName, func, true);
-      console.log(`Bound external function: ${functionName}`);
-    } catch (error) {
-      console.warn(`Failed to bind ${functionName}:`, error);
-    }
-  }
-}
+      input.click();
+    },
 
-// Update status
-function updateStatus(message, type = "") {
-  const status = document.getElementById("status");
-  status.textContent = message;
-  status.className = "status " + type;
-}
+    // Bind external functions to the story
+    bindExternalFunctions() {
+      if (!this.story) return;
 
-// Populate quick load buttons
-function populateQuickLoadButtons() {
-  const quickLoadContainer = document.getElementById("quick-load-buttons");
-
-  // Try to load from output directory
-  fetch("output/")
-    .then((response) => response.text())
-    .then((html) => {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, "text/html");
-      const links = doc.querySelectorAll('a[href$=".json"]');
-
-      if (links.length > 0) {
-        links.forEach((link) => {
-          const filename = link.href.split("/").pop();
-          const button = document.createElement("button");
-          button.className = "quick-load-btn";
-          button.textContent = filename.replace(".json", "");
-          button.onclick = () => loadStoryFromOutput(filename);
-          quickLoadContainer.appendChild(button);
+      // Bind all functions from window.longshipFunctions
+      if (window.longshipFunctions) {
+        Object.keys(window.longshipFunctions).forEach((functionName) => {
+          this.story.BindExternalFunction(
+            functionName,
+            window.longshipFunctions[functionName],
+            true
+          );
         });
-      } else {
-        quickLoadContainer.innerHTML =
-          "<em>No compiled stories found in output directory</em>";
       }
-    })
-    .catch((error) => {
-      quickLoadContainer.innerHTML = "<em>Output directory not accessible</em>";
-    });
+    },
+  };
 }
-
-// Load story from output directory
-function loadStoryFromOutput(filename) {
-  fetch(`output/${filename}`)
-    .then((response) => response.json())
-    .then((storyContent) => {
-      console.log("Story content loaded from output:", storyContent);
-
-      if (typeof Story !== "undefined") {
-        console.log("Using Story");
-        story = new Story(storyContent);
-      } else if (typeof inkjs !== "undefined" && inkjs.Story) {
-        console.log("Using inkjs.Story");
-        story = new inkjs.Story(storyContent);
-      } else {
-        console.log("Available globals:", Object.keys(window));
-        throw new Error("Ink runtime not available");
-      }
-
-      bindExternalFunctions();
-      currentStoryFile = filename;
-      updateStatus(`Story loaded: ${filename}`, "success");
-      startStory();
-    })
-    .catch((error) => {
-      updateStatus(`Error loading story: ${error.message}`, "error");
-      console.error("Story loading error:", error);
-    });
-}
-
-// Initialize quick load buttons
-populateQuickLoadButtons();
-
-// Drag and drop support
-document.addEventListener("dragover", function (e) {
-  e.preventDefault();
-});
-
-document.addEventListener("drop", function (e) {
-  e.preventDefault();
-  const files = e.dataTransfer.files;
-  if (files.length > 0) {
-    loadStoryFile(files[0]);
-  }
-});

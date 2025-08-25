@@ -52,6 +52,7 @@
       line-height: 1.6;
       margin-bottom: 30px;
       color: #2c3e50;
+      white-space: pre-line;
     }
 
     .choices {
@@ -173,11 +174,37 @@
     .quick-load-btn:hover {
       background: #7f8c8d;
     }
+
+    .variables-panel {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 5px;
+      padding: 15px;
+      margin-top: 20px;
+      font-family: monospace;
+      font-size: 0.9em;
+    }
+
+    .variables-panel h3 {
+      margin-top: 0;
+      color: #495057;
+    }
+
+    .variable-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .variable-item:last-child {
+      border-bottom: none;
+    }
   </style>
 </head>
 
 <body>
-  <div class="container">
+  <div class="container" x-data="storyApp()">
     <div class="header">
       <h1>🚢 Longship</h1>
       <p>Interactive Narrative Player</p>
@@ -188,7 +215,7 @@
         <label for="story-file">
           📁 Load Story File (.json)
         </label>
-        <input type="file" id="story-file" accept=".json">
+        <input type="file" id="story-file" accept=".json" @change="loadStoryFile($event)">
       </div>
 
       <div class="quick-load">
@@ -196,31 +223,38 @@
         <div id="quick-load-buttons"></div>
       </div>
 
-      <div class="status" id="status">
-        Load a compiled Ink story file to begin your adventure!
+      <div class="status" :class="statusClass" x-text="statusMessage"></div>
+
+      <div class="story-text" x-html="storyText"></div>
+
+      <div class="choices">
+        <template x-for="(choice, index) in choices" :key="index">
+          <button class="choice-btn" @click="makeChoice(index)" x-text="choice.text"></button>
+        </template>
       </div>
-
-      <div class="story-text" id="story-text">
-        Welcome to Longship! This is an interactive narrative player for Ink stories.
-
-        To get started:
-        1. Compile your Ink story using inklecate
-        2. Load the resulting .json file above
-        3. Begin your adventure!
-      </div>
-
-      <div class="choices" id="choices"></div>
 
       <div class="controls">
-        <button class="control-btn" onclick="restartStory()">🔄 Restart</button>
-        <button class="control-btn" onclick="showVariables()">📊 Variables</button>
-        <button class="control-btn" onclick="saveGame()">💾 Save</button>
-        <button class="control-btn" onclick="loadGame()">📂 Load</button>
+        <button class="control-btn" @click="restartStory()">🔄 Restart</button>
+        <button class="control-btn" @click="showVariables()">📊 Variables</button>
+        <button class="control-btn" @click="saveGame()">💾 Save</button>
+        <button class="control-btn" @click="loadGame()">📂 Load</button>
+      </div>
+
+      <!-- Variables Panel -->
+      <div class="variables-panel" x-show="showVariablesPanel" x-transition>
+        <h3>Story Variables</h3>
+        <template x-for="(value, key) in storyVariables" :key="key">
+          <div class="variable-item">
+            <span x-text="key"></span>
+            <span x-text="value"></span>
+          </div>
+        </template>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/inkjs@2.3.2/dist/ink.js"></script>
+  <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
   <script src="functions/external-functions.js"></script>
   <script src="functions/longship-functions.js"></script>
   <script src="app.js"></script>
