@@ -8,7 +8,7 @@ const { execSync } = require('child_process');
 const BUILD_DIR = 'build';
 const OUTPUT_DIR = path.join(BUILD_DIR, 'output');
 const APP_DIR = 'src/app';
-const JS_DIR = 'src/js';
+const GAME_DIR = 'src/game';
 const INK_DIR = 'src/ink/stories';
 
 async function build() {
@@ -27,7 +27,7 @@ async function build() {
         // Copy app files to build directory
         console.log('📋 Copying app files...');
         await fs.copy(APP_DIR, BUILD_DIR);
-        await fs.copy(JS_DIR, BUILD_DIR);
+        await fs.copy(GAME_DIR, BUILD_DIR);
 
         console.log('✅ Build complete!');
         console.log('');
